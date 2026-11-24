@@ -8,6 +8,7 @@ import {
   Layers,
   Sparkles,
   ArrowRight,
+  Stethoscope,
 } from 'lucide-react';
 import {
   Button,
@@ -32,27 +33,30 @@ import { Link } from 'react-router-dom';
 
 export function DashboardPlaceholder() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [btnLoading, setBtnLoading] = useState(false);
   const [sampleInput, setSampleInput] = useState('');
   const [sampleError, setSampleError] = useState(false);
-
-  const toggleLoading = () => {
-    setBtnLoading(true);
-    setTimeout(() => setBtnLoading(false), 1200);
-  };
 
   return (
     <div className="space-y-8 animate-fade-in">
       <PageHeader
-        title="Candidate Hub & Design System"
-        subtitle="Adaptive AI-Based Interview and Presentation Assessment System — Milestone 2 Visual Foundation"
+        title="Candidate Hub & Diagnostics"
+        subtitle="Adaptive AI-Based Interview and Presentation Assessment System — Milestone 3 Hardware Readiness Foundation"
         badge={
           <Badge variant="success" size="sm" hasDot>
-            Milestone 2 Verified
+            Milestone 3 Live
           </Badge>
         }
         actions={
           <div className="flex items-center gap-2">
+            <Link to="/diagnostics">
+              <Button
+                variant="primary"
+                size="sm"
+                leftIcon={<Stethoscope className="w-4 h-4" />}
+              >
+                Hardware Pre-Flight
+              </Button>
+            </Link>
             <Button
               variant="outline"
               size="sm"
@@ -60,24 +64,20 @@ export function DashboardPlaceholder() {
             >
               Test Modal Primitive
             </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              isLoading={btnLoading}
-              onClick={toggleLoading}
-            >
-              Test Loading State
-            </Button>
           </div>
         }
       />
 
-      {/* Platform Architecture Status Alert */}
+      {/* Hardware Diagnostics Launch Notice */}
       <Alert
-        variant="info"
-        title="Milestone 2 Visual Foundation Active"
+        variant="success"
+        title="Hardware Pre-Flight Diagnostics Ready"
       >
-        Atomic UI primitives, design tokens, focus states, and client-side routing are verified. Full module features remain cleanly scaffolded as placeholders awaiting future milestones.
+        Browser MediaDevices API detection, permission-bound local webcam mirror, and Web Audio RMS level metering are operational. Test your hardware via the{' '}
+        <Link to="/diagnostics" className="underline font-semibold hover:text-emerald-300">
+          Hardware Pre-Flight Studio
+        </Link>{' '}
+        or Settings.
       </Alert>
 
       {/* Quick Launch Cards (Module Navigation) */}

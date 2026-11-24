@@ -5,6 +5,7 @@ import {
   PresentationPlaceholder,
   ReportsPlaceholder,
   SettingsPlaceholder,
+  DiagnosticsPage,
   NotFoundPlaceholder,
 } from '../pages';
 
@@ -16,6 +17,7 @@ export function AppRoutes() {
       <Route path="/presentation" element={<PresentationPlaceholder />} />
       <Route path="/reports" element={<ReportsPlaceholder />} />
       <Route path="/settings" element={<SettingsPlaceholder />} />
+      <Route path="/diagnostics" element={<DiagnosticsPage />} />
       <Route path="*" element={<NotFoundPlaceholder />} />
     </Routes>
   );
