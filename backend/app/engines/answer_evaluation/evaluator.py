@@ -2,6 +2,7 @@
 
 from typing import Any, Dict, List
 
+from app.engines.answer_evaluation.ai_provider import AIProviderClient
 from app.engines.answer_evaluation.completeness_evaluator import CompletenessEvaluator
 from app.engines.answer_evaluation.feedback_generator import FeedbackGenerator
 from app.engines.answer_evaluation.keyword_evaluator import KeywordCoverageEvaluator
@@ -68,6 +69,7 @@ class AnswerEvaluationPipeline:
 
         feedback_res = FeedbackGenerator.generate(
             category=category,
+            question_text=question_text,
             overall_score=score_res["overall_score"],
             relevance_res=relevance_res,
             keyword_res=keyword_res,
@@ -76,6 +78,17 @@ class AnswerEvaluationPipeline:
             star_res=star_res,
             structure_score=structure_score,
         )
+
+        feedback_source = feedback_res["feedback_source"]
+        provider_status = AIProviderClient.get_status()
+        if provider_status["provider"] != "none":
+            ai_extra = AIProviderClient.try_augment_feedback(
+                question_text=question_text,
+                answer_text=answer_text,
+                heuristic_feedback=feedback_res,
+            )
+            if ai_extra is None:
+                feedback_source = "deterministic-heuristic-fallback"
 
         return {
             "relevance_score": relevance_res["score"],
@@ -88,7 +101,15 @@ class AnswerEvaluationPipeline:
             "matched_keywords": keyword_res["matched_keywords"],
             "missing_concepts": feedback_res["missing_concepts"],
             "strengths": feedback_res["strengths"],
+            "weaknesses": feedback_res["weaknesses"],
             "improvement_suggestions": feedback_res["improvement_suggestions"],
+            "better_answer_structure": feedback_res["better_answer_structure"],
+            "practical_examples": feedback_res["practical_examples"],
+            "practice_recommendations": feedback_res["practice_recommendations"],
+            "improved_answer_outline": feedback_res["improved_answer_outline"],
+            "follow_up_question": feedback_res["follow_up_question"],
+            "feedback_source": feedback_source,
+            "correctness_limitation_note": feedback_res["correctness_limitation_note"],
             "star_evaluation": star_res if star_res["applicable"] else None,
             "summary": feedback_res["summary"],
             "evaluation_method": EVALUATION_METHOD_VERSION,

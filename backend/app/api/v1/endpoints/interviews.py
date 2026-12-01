@@ -14,8 +14,15 @@ from app.schemas.interview import (
     NextQuestionRequest,
 )
 from app.schemas.report import InterviewPerformanceReportResponse
+from app.schemas.telemetry import (
+    GestureObservationBatchRequest,
+    GestureObservationSummaryResponse,
+    HeadOrientationBatchRequest,
+    HeadOrientationSummaryResponse,
+)
 from app.services.interview_service import InterviewService
 from app.services.report_service import ReportService
+from app.services.telemetry_service import TelemetryService
 
 router = APIRouter(prefix="/interviews", tags=["Interviews"])
 
@@ -283,3 +290,47 @@ async def get_interview_report(
         interview_id=interview_id,
         user_id=current_user.id,
     )
+
+
+@router.post(
+    "/{interview_id}/telemetry/head-orientation",
+    response_model=HeadOrientationSummaryResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Submit frontend head-orientation telemetry for an interview",
+)
+async def submit_interview_head_orientation(
+    interview_id: uuid.UUID,
+    data: HeadOrientationBatchRequest,
+    db: AsyncSession = Depends(get_db_session),
+    current_user: User = Depends(get_current_user),
+) -> HeadOrientationSummaryResponse:
+    """Validate, aggregate, and store head-orientation observations for an interview."""
+    record = await TelemetryService.record_head_orientation(
+        db=db,
+        user_id=current_user.id,
+        data=data,
+        interview_id=interview_id,
+    )
+    return HeadOrientationSummaryResponse.model_validate(record)
+
+
+@router.post(
+    "/{interview_id}/telemetry/gestures",
+    response_model=GestureObservationSummaryResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Submit frontend hand-gesture observations for an interview",
+)
+async def submit_interview_gestures(
+    interview_id: uuid.UUID,
+    data: GestureObservationBatchRequest,
+    db: AsyncSession = Depends(get_db_session),
+    current_user: User = Depends(get_current_user),
+) -> GestureObservationSummaryResponse:
+    """Validate, aggregate, and store hand-gesture observations for an interview."""
+    record = await TelemetryService.record_gesture_observations(
+        db=db,
+        user_id=current_user.id,
+        data=data,
+        interview_id=interview_id,
+    )
+    return GestureObservationSummaryResponse.model_validate(record)

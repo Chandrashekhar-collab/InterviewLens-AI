@@ -86,6 +86,7 @@ class InterviewService:
             .where(Interview.id == interview_id)
             .options(
                 selectinload(Interview.interview_questions).selectinload(InterviewQuestion.question),
+                selectinload(Interview.interview_questions).selectinload(InterviewQuestion.answer_evaluation),
             )
         )
         result = await db.execute(query)
@@ -202,6 +203,7 @@ class InterviewService:
         )
 
         prev_difficulty = None
+        weak_concepts: Optional[List[str]] = None
         effective_previous_score = data.previous_answer_score
         if current_iq:
             current_iq.is_answered = True
@@ -210,6 +212,8 @@ class InterviewService:
             elif current_iq.score is not None:
                 # Reuse score persisted by the Milestone 4 answer evaluation engine
                 effective_previous_score = current_iq.score
+            if current_iq.answer_evaluation and current_iq.answer_evaluation.missing_concepts:
+                weak_concepts = list(current_iq.answer_evaluation.missing_concepts)
             if current_iq.question:
                 prev_difficulty = current_iq.question.difficulty
 
@@ -227,6 +231,7 @@ class InterviewService:
             interview=interview,
             previous_score=effective_previous_score,
             previous_difficulty=prev_difficulty,
+            weak_concepts=weak_concepts,
         )
 
         interview.current_question_index = next_order_index

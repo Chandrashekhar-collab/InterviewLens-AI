@@ -92,14 +92,16 @@ backend/
 │   │           └── evaluations.py          # Text/audio answer evaluation & interview history
 │   ├── core/
 │   │   ├── security.py                     # Argon2id hasher, JWT encoder/decoder
+│   │   ├── rate_limit.py                   # In-memory sliding-window auth rate limiter
 │   │   ├── exceptions.py                   # Custom exceptions & RFC-compliant handler
 │   │   └── logging.py                      # Structured logging configuration
 │   ├── db/
 │   │   ├── base.py                         # DeclarativeBase, UUID & Timestamp mixins
 │   │   ├── session.py                      # Async engine & sessionmaker (PRAGMA foreign keys)
-│   │   └── seed.py                         # Question bank seeder utility
+│   │   └── seed.py                         # Idempotent question bank seeder utility
 │   ├── engines/
 │   │   ├── answer_evaluation/
+│   │   │   ├── ai_provider.py              # Optional AI provider with deterministic fallback
 │   │   │   ├── preprocessor.py             # Whitespace, tokenization & stopword normalization
 │   │   │   ├── keyword_evaluator.py        # Expected keyword & concept coverage
 │   │   │   ├── rubric_evaluator.py         # Ideal answer rubric clause matching
@@ -134,12 +136,16 @@ backend/
 │   │   ├── interview.py                    # Interview & question Pydantic v2 schemas
 │   │   ├── audio.py                        # Audio & speech report Pydantic v2 schemas
 │   │   ├── evaluation.py                   # Answer evaluation & feedback Pydantic v2 schemas
+│   │   ├── presentation.py                 # Presentation lifecycle & slide schemas
+│   │   ├── telemetry.py                    # Head-orientation & gesture telemetry schemas
 │   │   └── report.py                       # Consolidated performance report schemas
 │   └── services/
 │       ├── auth_service.py                 # Authentication & token rotation logic
 │       ├── interview_service.py            # Interview lifecycle & adaptive sequencing
 │       ├── audio_service.py                # Chunked upload, validation, cleanup & analysis
 │       ├── evaluation_service.py           # Answer evaluation, ownership & adaptive sync
+│       ├── presentation_service.py         # Presentation lifecycle, slides & reports
+│       ├── telemetry_service.py            # Head-orientation & gesture telemetry persistence
 │       └── report_service.py               # Consolidated interview performance report builder
 ├── storage/
 │   └── recordings/                         # Secure audio recordings directory (gitignored)
@@ -149,12 +155,14 @@ backend/
 │   │   ├── test_security.py                # Security & token unit tests
 │   │   ├── test_adaptive_engine.py         # Adaptive difficulty & category unit tests
 │   │   ├── test_speech_engine.py           # Speed, filler, silence, pitch, compat unit tests
-│   │   └── test_answer_evaluation.py       # Preprocessing, rubric, STAR, scoring unit tests
+│   │   ├── test_answer_evaluation.py       # Preprocessing, rubric, STAR, scoring unit tests
+│   │   └── test_telemetry_and_upgrade.py   # Telemetry, AI fallback, role-ranking, rate-limit tests
 │   └── integration/
 │       ├── test_auth_api.py                # Authentication endpoint integration tests
 │       ├── test_interviews_api.py          # Interview progression & state guard tests
 │       ├── test_audio_api.py               # Audio upload, analysis, cleanup & report tests
-│       └── test_evaluations_api.py         # Answer evaluation & adaptive integration tests
+│       ├── test_evaluations_api.py         # Answer evaluation & adaptive integration tests
+│       └── test_presentations_and_telemetry_api.py # Presentation & telemetry integration tests
 ├── .env.example                            # Environment variable template
 ├── alembic.ini                             # Migration configuration
 ├── pytest.ini                              # Pytest discovery settings
@@ -559,7 +567,7 @@ curl -X GET "http://127.0.0.1:8000/api/v1/evaluations/interview/7b58c5f2-9cb8-4a
 
 ## 🔌 Frontend–Backend Integration Guide
 
-* **API Base URL**: `http://127.0.0.1:8000/api/v1` (CORS pre-configured for `localhost:3000`, `localhost:5173`, `127.0.0.1:3000`, `127.0.0.1:5173`).
+* **Frontend Integration Guide**: See [FRONTEND_INTEGRATION.md](FRONTEND_INTEGRATION.md) for the complete endpoint contract, telemetry payloads, presentation APIs, and error envelope reference.
 * **Authentication Flow**:
   1. `POST /auth/register` → `POST /auth/login` returns `access_token` (15 min) and `refresh_token` (7 days).
   2. Send `Authorization: Bearer <access_token>` on all protected requests.

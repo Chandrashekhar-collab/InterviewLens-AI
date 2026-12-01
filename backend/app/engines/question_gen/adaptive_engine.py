@@ -1,16 +1,17 @@
-"""Rule-based adaptive question selection engine."""
+"""Rule-based adaptive question selection engine with role and weakness-aware ranking."""
 
 from typing import List, Optional, Set
 import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.core.exceptions import AppException
 from app.models.interview import Interview
 from app.models.question import Question
 
 
 class AdaptiveQuestionEngine:
-    """Adaptive engine selecting the next interview question based on performance and categories."""
+    """Adaptive engine selecting the next interview question based on performance, role, and gaps."""
 
     # Explicit scoring thresholds
     THRESHOLD_STEP_UP: float = 75.0
@@ -52,10 +53,8 @@ class AdaptiveQuestionEngine:
         idx = cls.DIFFICULTY_LEVELS.index(curr)
 
         if previous_score >= cls.THRESHOLD_STEP_UP:
-            # Step up, capped at 'hard'
             next_idx = min(idx + 1, len(cls.DIFFICULTY_LEVELS) - 1)
         elif previous_score < cls.THRESHOLD_STEP_DOWN:
-            # Step down, floored at 'easy'
             next_idx = max(idx - 1, 0)
         else:
             next_idx = idx
@@ -77,31 +76,60 @@ class AdaptiveQuestionEngine:
         return cls.MIXED_SEQUENCE[max(0, seq_idx)]
 
     @classmethod
+    def normalize_role(cls, target_role: Optional[str]) -> str:
+        """Normalize user-supplied role strings (e.g. 'Data Analyst' -> 'data_analyst')."""
+        return (target_role or "general").strip().lower().replace("-", "_").replace(" ", "_")
+
+    @classmethod
+    def score_candidate_question(
+        cls,
+        question: Question,
+        target_category: str,
+        target_difficulty: str,
+        target_role: str,
+        weak_concepts: Optional[List[str]] = None,
+    ) -> tuple[int, int, int, int, int]:
+        """Rank candidate questions deterministically by category, role applicability, difficulty, and weakness overlap."""
+        cat_match = 1 if question.category == target_category else 0
+        diff_match = 1 if question.difficulty == target_difficulty else 0
+
+        role_norm = cls.normalize_role(target_role)
+        q_roles = {cls.normalize_role(r) for r in (question.target_roles or [])}
+        exact_role_match = 1 if role_norm in q_roles else 0
+        role_applicable = 1 if (exact_role_match or "general" in q_roles) else 0
+
+        weakness_overlap = 0
+        if weak_concepts:
+            q_vocab = " ".join(question.keywords or []).lower() + " " + (question.question_text or "").lower()
+            for concept in weak_concepts:
+                if concept and concept.lower() in q_vocab:
+                    weakness_overlap += 1
+
+        return (cat_match, role_applicable, diff_match, exact_role_match, weakness_overlap)
+
+    @classmethod
     async def select_next_question(
         cls,
         db: AsyncSession,
         interview: Interview,
         previous_score: Optional[float] = None,
         previous_difficulty: Optional[str] = None,
+        weak_concepts: Optional[List[str]] = None,
     ) -> Question:
         """Select the optimal next question preventing duplicates within the interview."""
-        # 1. Identify attempted question IDs
         attempted_ids: Set[uuid.UUID] = {
             iq.question_id for iq in interview.interview_questions
         }
 
-        # 2. Determine target difficulty
         base_difficulty = previous_difficulty or interview.difficulty_level or "medium"
         target_difficulty = cls.calculate_next_difficulty(base_difficulty, previous_score)
 
-        # 3. Determine target category
         next_order_index = len(interview.interview_questions) + 1
         target_category = cls.determine_target_category(
             interview_type=interview.interview_type,
             question_order_index=next_order_index,
         )
 
-        # 4. Fetch candidate questions from database
         query = select(Question).where(
             Question.is_active == True,
             Question.id.not_in(attempted_ids) if attempted_ids else True,
@@ -116,29 +144,14 @@ class AdaptiveQuestionEngine:
                 code="NO_AVAILABLE_QUESTIONS",
             )
 
-        # Tier 1 Match: Exact Category & Exact Difficulty
-        match = next(
-            (q for q in available_questions if q.category == target_category and q.difficulty == target_difficulty),
-            None,
+        best_question = max(
+            available_questions,
+            key=lambda q: cls.score_candidate_question(
+                question=q,
+                target_category=target_category,
+                target_difficulty=target_difficulty,
+                target_role=interview.target_role,
+                weak_concepts=weak_concepts,
+            ),
         )
-        if match:
-            return match
-
-        # Tier 2 Match: Exact Category & Any Difficulty
-        match = next(
-            (q for q in available_questions if q.category == target_category),
-            None,
-        )
-        if match:
-            return match
-
-        # Tier 3 Match: Target Difficulty & Any Category
-        match = next(
-            (q for q in available_questions if q.difficulty == target_difficulty),
-            None,
-        )
-        if match:
-            return match
-
-        # Tier 4 Fallback: Any remaining non-attempted question
-        return available_questions[0]
+        return best_question

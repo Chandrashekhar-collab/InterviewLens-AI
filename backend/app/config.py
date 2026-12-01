@@ -71,5 +71,17 @@ class Settings(BaseSettings):
     # Logging
     LOG_LEVEL: str = "INFO"
 
+    # Optional External AI Provider (zero-cost deterministic fallback when 'none')
+    AI_PROVIDER: str = "none"  # none | openai_compatible
+    AI_API_BASE_URL: str = ""
+    AI_API_KEY: str = ""
+    AI_MODEL_NAME: str = ""
+    AI_TIMEOUT_SECONDS: float = 10.0
+
+    # Lightweight In-Memory Rate Limiting (requests per window)
+    RATE_LIMIT_ENABLED: bool = True
+    AUTH_RATE_LIMIT_MAX_REQUESTS: int = 30
+    AUTH_RATE_LIMIT_WINDOW_SECONDS: int = 60
+
 
 settings = Settings()

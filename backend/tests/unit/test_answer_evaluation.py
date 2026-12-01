@@ -267,4 +267,10 @@ def test_feedback_generation_and_pipeline_integration():
     assert "compromise" in result["missing_concepts"]
     assert any("STAR" in s for s in result["improvement_suggestions"])
     assert len(result["strengths"]) >= 1
+    assert len(result["weaknesses"]) >= 1
+    assert result["better_answer_structure"]
+    assert len(result["improved_answer_outline"]) >= 3
+    assert result["follow_up_question"]
+    assert result["feedback_source"] == "deterministic-heuristic"
+    assert "does not verify deep factual" in result["correctness_limitation_note"]
     assert result["evaluation_method"] == "heuristic-v1.0"

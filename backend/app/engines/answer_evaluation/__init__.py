@@ -1,5 +1,6 @@
 """Answer evaluation and feedback generation engine."""
 
+from app.engines.answer_evaluation.ai_provider import AIProviderClient
 from app.engines.answer_evaluation.completeness_evaluator import CompletenessEvaluator
 from app.engines.answer_evaluation.evaluator import AnswerEvaluationPipeline
 from app.engines.answer_evaluation.feedback_generator import FeedbackGenerator
@@ -15,6 +16,7 @@ from app.engines.answer_evaluation.scoring import (
 from app.engines.answer_evaluation.star_evaluator import STAREvaluator
 
 __all__ = [
+    "AIProviderClient",
     "AnswerEvaluationPipeline",
     "EvaluationPreprocessor",
     "PreprocessedAnswer",

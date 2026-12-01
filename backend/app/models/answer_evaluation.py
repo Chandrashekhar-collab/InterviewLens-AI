@@ -85,10 +85,47 @@ class AnswerEvaluation(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         default=list,
         nullable=False,
     )
+    weaknesses: Mapped[List[str]] = mapped_column(
+        JSON,
+        default=list,
+        nullable=False,
+    )
     improvement_suggestions: Mapped[List[str]] = mapped_column(
         JSON,
         default=list,
         nullable=False,
+    )
+    better_answer_structure: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+    )
+    practical_examples: Mapped[List[str]] = mapped_column(
+        JSON,
+        default=list,
+        nullable=False,
+    )
+    practice_recommendations: Mapped[List[str]] = mapped_column(
+        JSON,
+        default=list,
+        nullable=False,
+    )
+    improved_answer_outline: Mapped[List[str]] = mapped_column(
+        JSON,
+        default=list,
+        nullable=False,
+    )
+    follow_up_question: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+    )
+    feedback_source: Mapped[str] = mapped_column(
+        String(50),
+        default="deterministic-heuristic",
+        nullable=False,
+    )
+    correctness_limitation_note: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
     )
     star_evaluation: Mapped[Optional[Dict[str, Any]]] = mapped_column(
         JSON,

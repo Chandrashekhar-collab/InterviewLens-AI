@@ -28,9 +28,28 @@ from app.schemas.interview import (
     NextQuestionRequest,
     QuestionResponse,
 )
+from app.schemas.presentation import (
+    PresentationCompleteRequest,
+    PresentationCreateRequest,
+    PresentationReportResponse,
+    PresentationResponse,
+    PresentationSlidesResponse,
+    SlideItem,
+    SlideProgressRequest,
+)
 from app.schemas.report import (
+    AdaptiveQuestionHistoryItem,
+    HistoricalComparisonSummary,
     InterviewPerformanceReportResponse,
     QuestionPerformanceItem,
+)
+from app.schemas.telemetry import (
+    GestureObservationBatchRequest,
+    GestureObservationSample,
+    GestureObservationSummaryResponse,
+    HeadOrientationBatchRequest,
+    HeadOrientationSample,
+    HeadOrientationSummaryResponse,
 )
 
 __all__ = [

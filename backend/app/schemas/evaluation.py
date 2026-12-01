@@ -75,7 +75,15 @@ class AnswerEvaluationResponse(BaseModel):
     matched_keywords: List[str] = Field(default_factory=list)
     missing_concepts: List[str] = Field(default_factory=list)
     strengths: List[str] = Field(default_factory=list)
+    weaknesses: List[str] = Field(default_factory=list)
     improvement_suggestions: List[str] = Field(default_factory=list)
+    better_answer_structure: Optional[str] = None
+    practical_examples: List[str] = Field(default_factory=list)
+    practice_recommendations: List[str] = Field(default_factory=list)
+    improved_answer_outline: List[str] = Field(default_factory=list)
+    follow_up_question: Optional[str] = None
+    feedback_source: str = "deterministic-heuristic"
+    correctness_limitation_note: Optional[str] = None
     star_evaluation: Optional[STARComponentResult] = None
     summary: Optional[str] = None
     evaluation_method: str

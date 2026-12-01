@@ -1,6 +1,6 @@
 """Database seeder to populate the curated question bank."""
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.logging import logger
 from app.engines.question_gen.question_bank import SEED_QUESTIONS
@@ -8,17 +8,14 @@ from app.models.question import Question
 
 
 async def seed_question_bank(db: AsyncSession) -> int:
-    """Populate database with curated seed questions if currently empty."""
-    count_query = select(func.count(Question.id))
-    result = await db.execute(count_query)
-    current_count = result.scalar_one()
+    """Ensure all curated seed questions exist in the database without duplicating rows."""
+    existing_res = await db.execute(select(Question.question_text))
+    existing_texts = set(existing_res.scalars().all())
 
-    if current_count > 0:
-        return current_count
-
-    logger.info("Seeding initial question bank...")
-    seeded_instances = []
+    new_instances = []
     for q_data in SEED_QUESTIONS:
+        if q_data["question_text"] in existing_texts:
+            continue
         question = Question(
             category=q_data["category"],
             difficulty=q_data["difficulty"],
@@ -29,9 +26,11 @@ async def seed_question_bank(db: AsyncSession) -> int:
             keywords=q_data["keywords"],
             is_active=True,
         )
-        seeded_instances.append(question)
+        new_instances.append(question)
         db.add(question)
 
-    await db.commit()
-    logger.info(f"Successfully seeded {len(seeded_instances)} questions.")
-    return len(seeded_instances)
+    if new_instances:
+        await db.commit()
+        logger.info(f"Seeded {len(new_instances)} curated questions into question bank.")
+
+    return len(existing_texts) + len(new_instances)

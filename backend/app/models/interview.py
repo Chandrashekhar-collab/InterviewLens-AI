@@ -1,9 +1,9 @@
 """Interview session SQLAlchemy model."""
 
 from datetime import datetime
-from typing import TYPE_CHECKING, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 import uuid
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Uuid
+from sqlalchemy import DateTime, ForeignKey, Integer, JSON, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
@@ -71,6 +71,10 @@ class Interview(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     completed_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True),
+        nullable=True,
+    )
+    persisted_report: Mapped[Optional[Dict[str, Any]]] = mapped_column(
+        JSON,
         nullable=True,
     )
 

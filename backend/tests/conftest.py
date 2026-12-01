@@ -30,6 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import StaticPool
 
 from app.api.deps import get_db
+from app.core.rate_limit import auth_rate_limiter
 from app.db.base import Base
 from app.main import create_application
 
@@ -104,6 +105,7 @@ async def db_session(test_engine, setup_test_database) -> AsyncGenerator[AsyncSe
 @pytest.fixture
 async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
     """HTTP test client wired to the lifespan-free app with the test DB override."""
+    auth_rate_limiter.reset()
 
     async def override_get_db() -> AsyncGenerator[AsyncSession, None]:
         yield db_session
@@ -115,3 +117,4 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
         yield async_client
 
     test_app.dependency_overrides.clear()
+    auth_rate_limiter.reset()

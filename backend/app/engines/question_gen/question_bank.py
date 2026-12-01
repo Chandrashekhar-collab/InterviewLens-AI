@@ -9,7 +9,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
     {
         "category": "technical",
         "difficulty": "easy",
-        "target_roles": ["software_engineer", "backend_developer", "fullstack_developer", "general"],
+        "target_roles": ["software_engineer", "backend_developer", "fullstack_developer", "data_analyst", "data_scientist", "general"],
         "question_text": "Explain the key differences between SQL (relational) and NoSQL databases, and when you would choose one over the other.",
         "expected_duration_seconds": 120,
         "ideal_answer_rubric": "Candidates should define ACID properties in SQL and BASE in NoSQL. They should discuss schema rigidity vs flexibility, vertical vs horizontal scaling, and give concrete use cases (e.g., transactional financial data for SQL vs high-velocity unstructured logging or graph data for NoSQL).",
@@ -36,7 +36,7 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
     {
         "category": "technical",
         "difficulty": "medium",
-        "target_roles": ["software_engineer", "backend_developer", "data_engineer"],
+        "target_roles": ["software_engineer", "backend_developer", "data_engineer", "data_analyst", "data_scientist"],
         "question_text": "Describe database indexing mechanisms (such as B-Trees and Hash indexes). What are the trade-offs of adding multiple indexes to high-throughput tables?",
         "expected_duration_seconds": 180,
         "ideal_answer_rubric": "Candidate explains B-Tree hierarchical lookup O(log N) vs Hash index O(1) equality, composite indexing order, and the write amplification penalty on INSERT/UPDATE/DELETE operations along with storage overhead.",
@@ -59,6 +59,24 @@ SEED_QUESTIONS: List[Dict[str, Any]] = [
         "expected_duration_seconds": 240,
         "ideal_answer_rubric": "Deep breakdown of Consistency, Availability, Partition Tolerance trade-offs. Explains why payment workflows favor consistency (CP), using two-phase commits, idempotency keys, outbox patterns, and saga orchestration.",
         "keywords": ["CAP theorem", "eventual consistency", "strong consistency", "partition tolerance", "two-phase commit", "saga", "idempotency"],
+    },
+    {
+        "category": "technical",
+        "difficulty": "medium",
+        "target_roles": ["data_analyst", "data_scientist", "data_engineer"],
+        "question_text": "How do SQL window functions (such as ROW_NUMBER, RANK, and LAG) differ from GROUP BY aggregations, and how would you use them to calculate user retention cohorts?",
+        "expected_duration_seconds": 180,
+        "ideal_answer_rubric": "Candidates should explain that window functions preserve row-level granularity while computing values across partitions, contrast ROW_NUMBER/RANK/DENSE_RANK tie handling, and outline cohort grouping using first-activity dates and LAG/DATEDIFF.",
+        "keywords": ["window functions", "PARTITION BY", "GROUP BY", "ROW_NUMBER", "RANK", "LAG", "cohort", "granularity"],
+    },
+    {
+        "category": "technical",
+        "difficulty": "hard",
+        "target_roles": ["data_analyst", "data_scientist"],
+        "question_text": "Suppose a key conversion metric drops by 12% overnight in your analytics dashboard. How do you systematically investigate whether it is a data pipeline bug, instrumentation change, or genuine user behavior shift?",
+        "expected_duration_seconds": 240,
+        "ideal_answer_rubric": "Should cover upstream ETL/ELT job checks, schema or tracking event regressions, segmentation by platform/region/channel, data freshness/null-rate audits, statistical significance vs seasonality, and stakeholder communication.",
+        "keywords": ["root cause", "segmentation", "data pipeline", "instrumentation", "seasonality", "null rate", "statistical significance"],
     },
 
     # --------------------------------------------------------------------------
