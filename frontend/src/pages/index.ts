@@ -4,4 +4,6 @@ export * from './PresentationPlaceholder';
 export * from './ReportsPlaceholder';
 export * from './SettingsPlaceholder';
 export * from './DiagnosticsPage';
+export * from './LiveInterviewPage';
+export * from './PresentationPage';
 export * from './NotFoundPlaceholder';
