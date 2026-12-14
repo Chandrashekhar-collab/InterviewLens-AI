@@ -10,3 +10,5 @@ export * from './LoadingSpinner';
 export * from './EmptyState';
 export * from './Alert';
 export * from './Container';
+export * from './Accordion';
+export * from './AudioLevelBars';

@@ -45,11 +45,11 @@ export function Alert({
   return (
     <div
       role="alert"
-      className={`rounded-lg border p-3.5 flex items-start gap-3 text-xs leading-relaxed ${container} ${className}`}
+      className={`rounded-xl border p-3.5 sm:p-4 flex items-start gap-3 text-xs leading-relaxed transition-colors duration-150 animate-fade-in ${container} ${className}`}
       {...props}
     >
       <div className="mt-0.5">{icon}</div>
-      <div className="flex-1">
+      <div className="flex-1 min-w-0">
         {title && <h4 className="font-semibold mb-0.5 text-slate-100">{title}</h4>}
         <div className="text-slate-300">{children}</div>
       </div>

@@ -10,12 +10,12 @@ export function Card({
   className = '',
   ...props
 }: CardProps) {
-  const baseStyles = 'rounded-xl bg-slate-900 border transition-all';
+  const baseStyles = 'rounded-xl bg-surface-card border shadow-surface-highlight transition-all duration-200';
   const variants = {
-    default: 'border-slate-800 shadow-md',
+    default: 'border-white/[0.07] shadow-md',
     interactive:
-      'border-slate-800 hover:border-slate-700/80 hover:bg-slate-850 cursor-pointer shadow-md hover:shadow-card-lift',
-    outline: 'border-slate-800/80 bg-transparent',
+      'border-white/[0.07] hover:border-white/[0.15] hover:bg-surface-elevated hover:-translate-y-0.5 cursor-pointer shadow-md hover:shadow-card-lift',
+    outline: 'border-white/[0.06] bg-transparent shadow-none',
   };
 
   return (
@@ -31,7 +31,7 @@ export function CardHeader({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`p-5 pb-3 border-b border-slate-800/50 ${className}`} {...props}>
+    <div className={`p-5 pb-3 border-b border-slate-800/60 ${className}`} {...props}>
       {children}
     </div>
   );
@@ -83,7 +83,7 @@ export function CardFooter({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`p-5 pt-3 border-t border-slate-800/50 flex items-center justify-between ${className}`}
+      className={`p-5 pt-3 border-t border-slate-800/60 flex items-center justify-between ${className}`}
       {...props}
     >
       {children}

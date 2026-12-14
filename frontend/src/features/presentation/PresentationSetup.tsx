@@ -87,7 +87,7 @@ export function PresentationSetup({ onStart }: PresentationSetupProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-3xl mx-auto space-y-6 animate-fade-in">
+    <form onSubmit={handleSubmit} className="max-w-3xl mx-auto space-y-6 animate-fade-up">
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2 mb-1">
@@ -146,23 +146,25 @@ export function PresentationSetup({ onStart }: PresentationSetupProps) {
               {slides.map((slide, idx) => (
                 <div
                   key={idx}
-                  className="p-3.5 rounded-lg bg-slate-950/80 border border-slate-800 space-y-2.5"
+                  className="p-3.5 rounded-lg bg-slate-950/80 border border-slate-800 space-y-2.5 animate-fade-in"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-violet-400">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-violet-400 shrink-0">
                       Slide {idx + 1}
                     </span>
-                    <Input
-                      value={slide.title}
-                      onChange={(e) => updateSlide(idx, 'title', e.target.value)}
-                      placeholder="Slide Title / Topic"
-                      className="text-xs py-1.5 h-8"
-                    />
+                    <div className="flex-1 min-w-[180px]">
+                      <Input
+                        value={slide.title}
+                        onChange={(e) => updateSlide(idx, 'title', e.target.value)}
+                        placeholder="Slide Title / Topic"
+                        className="text-xs py-1.5 h-8"
+                      />
+                    </div>
                     {slides.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeSlide(idx)}
-                        className="text-slate-500 hover:text-rose-400 p-1 transition-colors"
+                        className="text-slate-500 hover:text-rose-400 p-1.5 rounded transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
                         aria-label={`Remove slide ${idx + 1}`}
                       >
                         <Trash2 className="w-4 h-4" />

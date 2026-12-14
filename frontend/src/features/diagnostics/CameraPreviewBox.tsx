@@ -43,9 +43,9 @@ export function CameraPreviewBox({
   };
 
   return (
-    <div className="rounded-xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between">
+    <div className="rounded-xl bg-slate-900/95 border border-slate-800 shadow-surface-highlight p-5 flex flex-col justify-between transition-colors duration-200">
       <div>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
             <Camera className="w-4 h-4 text-brand-400" />
             <h3 className="text-sm font-semibold text-slate-100">Camera Diagnostics</h3>
@@ -61,7 +61,7 @@ export function CameraPreviewBox({
               autoPlay
               playsInline
               muted
-              className="w-full h-full object-cover transform -scale-x-100" // Mirror local preview
+              className="w-full h-full object-cover transform -scale-x-100 animate-fade-in" // Mirror local preview
               aria-label="Local webcam live diagnostic preview"
             />
           ) : (

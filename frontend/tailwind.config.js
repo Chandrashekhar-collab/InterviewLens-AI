@@ -8,6 +8,12 @@ export default {
   theme: {
     extend: {
       colors: {
+        canvas: '#05070B',
+        surface: {
+          card: '#0C111B',
+          elevated: '#101725',
+          subtle: '#151C2B',
+        },
         slate: {
           850: '#151f32',
           900: '#0f172a',
@@ -41,8 +47,9 @@ export default {
         ],
       },
       boxShadow: {
-        'subtle-glow': '0 0 20px -5px rgba(99, 102, 241, 0.15)',
-        'card-lift': '0 10px 25px -5px rgba(2, 6, 23, 0.4), 0 8px 10px -6px rgba(2, 6, 23, 0.4)',
+        'subtle-glow': '0 0 24px -6px rgba(99, 102, 241, 0.22)',
+        'card-lift': '0 16px 36px -10px rgba(0, 0, 0, 0.7), 0 4px 16px -4px rgba(99, 102, 241, 0.12)',
+        'surface-highlight': 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
       },
       borderRadius: {
         'sm': '4px',
@@ -50,6 +57,55 @@ export default {
         'lg': '8px',
         'xl': '12px',
         '2xl': '16px',
+      },
+      keyframes: {
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translateY(14px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'hero-visual-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96) translateY(14px)' },
+          '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+        },
+        'slide-fade': {
+          '0%': { opacity: '0', transform: 'translateY(6px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'modal-in': {
+          '0%': { opacity: '0', transform: 'scale(0.96) translateY(8px)' },
+          '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+        },
+        'orbit-cw': {
+          '0%': { transform: 'rotate(0deg)' },
+          '100%': { transform: 'rotate(360deg)' },
+        },
+        'orbit-ccw': {
+          '0%': { transform: 'rotate(360deg)' },
+          '100%': { transform: 'rotate(0deg)' },
+        },
+        'float-gentle': {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-6px)' },
+        },
+        'gradient-pan': {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
+        },
+      },
+      animation: {
+        'fade-in': 'fade-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both',
+        'fade-up': 'fade-up 360ms cubic-bezier(0.16, 1, 0.3, 1) both',
+        'hero-visual': 'hero-visual-in 520ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both',
+        'slide-fade': 'slide-fade 200ms cubic-bezier(0.16, 1, 0.3, 1) both',
+        'modal-in': 'modal-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both',
+        'orbit-cw': 'orbit-cw 28s linear infinite',
+        'orbit-ccw': 'orbit-ccw 38s linear infinite',
+        'float-gentle': 'float-gentle 5.5s ease-in-out infinite',
+        'gradient-pan': 'gradient-pan 8s ease infinite',
       },
     },
   },

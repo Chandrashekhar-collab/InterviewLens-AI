@@ -21,7 +21,7 @@ export function DiagnosticChecklist({ items }: DiagnosticChecklistProps) {
   };
 
   return (
-    <div className="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+    <div className="rounded-xl bg-slate-900/95 border border-slate-800 shadow-surface-highlight p-5 space-y-4">
       <div className="pb-3 border-b border-slate-800/60">
         <h3 className="text-sm font-semibold text-slate-100">Hardware Pre-Flight Checklist</h3>
         <p className="text-xs text-slate-400 mt-0.5">
@@ -33,7 +33,7 @@ export function DiagnosticChecklist({ items }: DiagnosticChecklistProps) {
         {items.map((item) => (
           <div
             key={item.id}
-            className={`p-3 rounded-lg border flex items-start gap-3 transition-colors ${statusStyles[item.status]}`}
+            className={`p-3 rounded-lg border flex items-start gap-3 transition-all duration-200 ${statusStyles[item.status]}`}
           >
             <div className="mt-0.5">{statusIcons[item.status]}</div>
             <div className="flex-1">

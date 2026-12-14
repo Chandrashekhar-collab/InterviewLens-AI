@@ -52,7 +52,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             disabled={disabled}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
-            className={`w-full appearance-none rounded-lg bg-slate-900 border text-slate-100 text-sm py-2 pl-3 pr-9 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`w-full appearance-none rounded-lg bg-slate-950/80 border text-slate-100 text-sm py-2 pl-3 pr-9 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-50 disabled:cursor-not-allowed ${
               error
                 ? 'border-rose-500/80 focus-visible:ring-rose-400'
                 : 'border-slate-800 hover:border-slate-700 focus:border-brand-500'

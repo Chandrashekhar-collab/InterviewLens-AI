@@ -5,13 +5,13 @@ import { HardwareDiagnosticsCard } from '../features/diagnostics';
 
 export function DiagnosticsPage() {
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6 animate-fade-up">
       <PageHeader
         title="Hardware Pre-Flight Diagnostics"
         subtitle="Verify webcam feed, microphone audio levels, and browser MediaDevices capabilities prior to active interview or presentation sessions."
         badge={
           <Badge variant="success" size="sm" hasDot>
-            Milestone 3 Active
+            Hardware Engine Active
           </Badge>
         }
         actions={

@@ -7,6 +7,7 @@ import {
   Badge,
 } from '../../components/common';
 import { PresentationSessionSummary } from '../../types/session';
+import { GestureSummarySection, HeadOrientationSummarySection } from '../vision';
 
 export interface PresentationCompletionProps {
   summary: PresentationSessionSummary;
@@ -25,10 +26,10 @@ export function PresentationCompletion({ summary, onRestart }: PresentationCompl
   const varianceFormatted = formatTime(summary.varianceSeconds);
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 animate-fade-in">
+    <div className="max-w-3xl mx-auto space-y-6 animate-fade-up">
       {/* Hero Card */}
       <Card className="border-violet-800/60 bg-gradient-to-b from-slate-900 to-slate-950">
-        <CardContent className="p-8 text-center space-y-4">
+        <CardContent className="p-6 sm:p-8 text-center space-y-4">
           <div className="w-16 h-16 rounded-full bg-violet-950/80 border border-violet-800/60 flex items-center justify-center text-violet-400 mx-auto shadow-lg shadow-violet-950/50">
             <CheckCircle2 className="w-8 h-8" />
           </div>
@@ -47,25 +48,25 @@ export function PresentationCompletion({ summary, onRestart }: PresentationCompl
 
           {/* Observable Pacing Metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 max-w-xl mx-auto">
-            <div className="p-3.5 rounded-lg bg-slate-900/80 border border-slate-800 text-center">
+            <div className="p-3.5 rounded-lg bg-slate-900/80 border border-slate-800 text-center animate-fade-up stagger-1">
               <span className="text-[10px] text-slate-400 uppercase font-medium block">Target Time</span>
-              <span className="text-base font-bold text-slate-200 mt-0.5 block">
+              <span className="text-base font-bold text-slate-200 tabular-nums mt-0.5 block">
                 {formatTime(summary.targetDurationSeconds)}
               </span>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-slate-900/80 border border-slate-800 text-center">
+            <div className="p-3.5 rounded-lg bg-slate-900/80 border border-slate-800 text-center animate-fade-up stagger-2">
               <span className="text-[10px] text-slate-400 uppercase font-medium block">Actual Rehearsal Time</span>
-              <span className="text-base font-bold text-slate-100 mt-0.5 flex items-center justify-center gap-1">
+              <span className="text-base font-bold text-slate-100 tabular-nums mt-0.5 flex items-center justify-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-violet-400" />
                 {formatTime(summary.actualDurationSeconds)}
               </span>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-slate-900/80 border border-slate-800 text-center">
+            <div className="p-3.5 rounded-lg bg-slate-900/80 border border-slate-800 text-center animate-fade-up stagger-3">
               <span className="text-[10px] text-slate-400 uppercase font-medium block">Pacing Variance</span>
               <span
-                className={`text-base font-bold mt-0.5 block ${
+                className={`text-base font-bold tabular-nums mt-0.5 block ${
                   isOvertime ? 'text-amber-400' : 'text-emerald-400'
                 }`}
               >
@@ -119,6 +120,14 @@ export function PresentationCompletion({ summary, onRestart }: PresentationCompl
           </Badge>
         </CardContent>
       </Card>
+
+      {/* Head Orientation Observations (Always rendered transparently) */}
+      <HeadOrientationSummarySection summary={summary.headOrientationSummary} />
+
+      {/* Optional Observable Gesture & Hand Visibility Summary */}
+      {summary.gestureSummary && (
+        <GestureSummarySection summary={summary.gestureSummary} />
+      )}
 
       {/* Action Footer */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-800/60">

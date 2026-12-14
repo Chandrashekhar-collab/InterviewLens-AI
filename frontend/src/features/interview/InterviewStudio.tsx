@@ -24,6 +24,8 @@ import {
   Badge,
   Textarea,
   Modal,
+  Alert,
+  AudioLevelBars,
 } from '../../components/common';
 import {
   InterviewConfig,
@@ -35,6 +37,14 @@ import { useCamera } from '../../hooks/useCamera';
 import { useMicrophone } from '../../hooks/useMicrophone';
 import { useStudioTimer } from '../../hooks/useStudioTimer';
 import { useSpeechRecognition } from '../../hooks/useSpeechRecognition';
+import { useGestureRecognition } from '../../hooks/useGestureRecognition';
+import { useHeadOrientation } from '../../hooks/useHeadOrientation';
+import {
+  HandLandmarkOverlay,
+  GestureMonitorPanel,
+  FaceLandmarkOverlay,
+  HeadOrientationMonitorPanel,
+} from '../vision';
 
 export interface InterviewStudioProps {
   config: InterviewConfig;
@@ -55,6 +65,10 @@ export function InterviewStudio({
   const [showHint, setShowHint] = useState(false);
   const [exitModalOpen, setExitModalOpen] = useState(false);
   const [isDictating, setIsDictating] = useState(false);
+  const [gestureEnabled, setGestureEnabled] = useState(false);
+  const [headPoseEnabled, setHeadPoseEnabled] = useState(false);
+  const [headPosePaused, setHeadPosePaused] = useState(false);
+  const [faceOverlayVisible, setFaceOverlayVisible] = useState(true);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const textBeforeDictationRef = useRef<string>('');
@@ -67,6 +81,18 @@ export function InterviewStudio({
   const camera = useCamera({ idealWidth: 640, idealHeight: 480, idealFrameRate: 24 });
   const microphone = useMicrophone();
   const speech = useSpeechRecognition();
+  const gesture = useGestureRecognition({
+    videoRef,
+    isCameraActive: camera.status === 'active' && Boolean(camera.stream),
+    enabled: gestureEnabled,
+  });
+  const headPose = useHeadOrientation({
+    videoRef,
+    isCameraActive: camera.status === 'active' && Boolean(camera.stream),
+    enabled: headPoseEnabled,
+    isPaused: headPosePaused,
+    includeOverlayPoints: faceOverlayVisible,
+  });
 
   // Start timer on mount
   useEffect(() => {
@@ -76,6 +102,8 @@ export function InterviewStudio({
       camera.stopCamera();
       microphone.stopMicrophone();
       speech.stopListening();
+      gesture.disposeRecognizer();
+      headPose.disposeLandmarker();
     };
   }, []); // Run on mount/unmount
 
@@ -170,6 +198,8 @@ export function InterviewStudio({
     camera.stopCamera();
     microphone.stopMicrophone();
     speech.stopListening();
+    gesture.disposeRecognizer();
+    headPose.disposeLandmarker();
     onCancel();
   };
 
@@ -178,6 +208,10 @@ export function InterviewStudio({
     camera.stopCamera();
     microphone.stopMicrophone();
     speech.stopListening();
+    const gestureSummary = gesture.getSummary();
+    const headOrientationSummary = headPose.getSummary();
+    gesture.disposeRecognizer();
+    headPose.disposeLandmarker();
 
     const currentElapsed = Math.max(1, timer.seconds - questionStartTimeRef.current);
     const compiledAnswers: QuestionAnswer[] = questions.map((q) => {
@@ -207,65 +241,95 @@ export function InterviewStudio({
       questionsTotal: questions.length,
       questionsAnswered: compiledAnswers.filter((a) => a.answerText.trim().length > 0).length,
       answers: compiledAnswers,
+      gestureSummary,
+      headOrientationSummary,
       completedAt: new Date().toISOString(),
     });
   };
 
   const currentWords = currentText.trim() ? currentText.trim().split(/\s+/).length : 0;
+  const questionProgressPercent = Math.round(((currentIndex + 1) / questions.length) * 100);
 
   return (
-    <div className="space-y-6 animate-fade-in max-w-6xl mx-auto">
+    <div className="space-y-6 animate-fade-up max-w-6xl mx-auto">
       {/* Studio Header Bar */}
-      <div className="rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
-        <div className="flex items-center gap-3">
-          <Badge variant="default" size="md">
-            Question {currentIndex + 1} of {questions.length}
-          </Badge>
-          <span className="text-xs text-slate-400 capitalize">
-            {config.category.replace('_', ' ')} • {config.difficulty}
-          </span>
+      <div className="rounded-xl bg-slate-900/95 border border-slate-800 shadow-surface-highlight overflow-hidden">
+        <div className="p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
+            <Badge variant="default" size="md" className="tabular-nums">
+              Question {currentIndex + 1} of {questions.length}
+            </Badge>
+            <span className="text-xs text-slate-400 capitalize">
+              {config.category.replace('_', ' ')} • {config.difficulty}
+            </span>
+          </div>
+
+          {/* Center Timer */}
+          <div className="flex items-center gap-2 bg-slate-950 px-3.5 py-1.5 rounded-lg border border-slate-800">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                timer.isPaused ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'
+              }`}
+              aria-hidden="true"
+            />
+            <span
+              className="font-mono text-base font-bold text-slate-100 tabular-nums"
+              aria-label="Session Timer"
+            >
+              {timer.formattedTime}
+            </span>
+            <span className="text-[11px] text-slate-400 uppercase tracking-wider ml-1">
+              {timer.isPaused ? 'Paused' : 'Elapsed'}
+            </span>
+          </div>
+
+          {/* Studio Controls */}
+          <div className="flex items-center gap-2">
+            {timer.isPaused ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={timer.resume}
+                leftIcon={<Play className="w-3.5 h-3.5 text-emerald-400" />}
+              >
+                Resume
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={timer.pause}
+                leftIcon={<Pause className="w-3.5 h-3.5 text-amber-400" />}
+              >
+                Pause
+              </Button>
+            )}
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setExitModalOpen(true)}
+              className="text-rose-400 hover:text-rose-300 hover:bg-rose-950/40"
+              leftIcon={<StopCircle className="w-3.5 h-3.5" />}
+            >
+              End Session
+            </Button>
+          </div>
         </div>
 
-        {/* Center Timer */}
-        <div className="flex items-center gap-2 bg-slate-950 px-3.5 py-1.5 rounded-lg border border-slate-800">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-mono text-base font-bold text-slate-100" aria-label="Session Timer">
-            {timer.formattedTime}
-          </span>
-          <span className="text-[11px] text-slate-400 uppercase tracking-wider ml-1">Elapsed</span>
-        </div>
-
-        {/* Studio Controls */}
-        <div className="flex items-center gap-2">
-          {timer.isPaused ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={timer.resume}
-              leftIcon={<Play className="w-3.5 h-3.5 text-emerald-400" />}
-            >
-              Resume
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={timer.pause}
-              leftIcon={<Pause className="w-3.5 h-3.5 text-amber-400" />}
-            >
-              Pause
-            </Button>
-          )}
-
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setExitModalOpen(true)}
-            className="text-rose-400 hover:text-rose-300 hover:bg-rose-950/40"
-            leftIcon={<StopCircle className="w-3.5 h-3.5" />}
-          >
-            End Session
-          </Button>
+        {/* Animated Question Progress Bar */}
+        <div
+          className="h-1 w-full bg-slate-950"
+          role="progressbar"
+          aria-valuenow={questionProgressPercent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Interview question progress"
+        >
+          <div
+            className="h-full bg-gradient-to-r from-brand-600 to-violet-500 transition-all duration-300 ease-out"
+            style={{ width: `${questionProgressPercent}%` }}
+          />
         </div>
       </div>
 
@@ -276,29 +340,31 @@ export function InterviewStudio({
           {/* Question Prompt Card */}
           <Card className="border-brand-800/40">
             <CardHeader className="pb-3">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[11px] font-semibold tracking-wider uppercase text-brand-400">
-                    Active Interview Prompt
+              <div key={currentQuestion.id} className="animate-slide-fade">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[11px] font-semibold tracking-wider uppercase text-brand-400">
+                      Active Interview Prompt
+                    </span>
+                    {currentQuestion.category !== config.category && (
+                      <Badge variant="neutral" size="sm">
+                        Cross-Domain: {currentQuestion.category.replace('_', ' ')}
+                      </Badge>
+                    )}
+                    {currentQuestion.difficulty !== config.difficulty && (
+                      <Badge variant="neutral" size="sm">
+                        Level: {currentQuestion.difficulty}
+                      </Badge>
+                    )}
+                  </div>
+                  <span className="text-xs text-slate-400 tabular-nums">
+                    Target: ~{currentQuestion.suggestedDurationSeconds}s
                   </span>
-                  {currentQuestion.category !== config.category && (
-                    <Badge variant="neutral" size="sm">
-                      Cross-Domain: {currentQuestion.category.replace('_', ' ')}
-                    </Badge>
-                  )}
-                  {currentQuestion.difficulty !== config.difficulty && (
-                    <Badge variant="neutral" size="sm">
-                      Level: {currentQuestion.difficulty}
-                    </Badge>
-                  )}
                 </div>
-                <span className="text-xs text-slate-400">
-                  Target: ~{currentQuestion.suggestedDurationSeconds}s
-                </span>
+                <CardTitle className="text-lg text-slate-100 mt-2 leading-snug">
+                  {currentQuestion.question}
+                </CardTitle>
               </div>
-              <CardTitle className="text-lg text-slate-100 mt-2 leading-snug">
-                {currentQuestion.question}
-              </CardTitle>
             </CardHeader>
 
             <CardContent className="pt-2">
@@ -336,12 +402,12 @@ export function InterviewStudio({
 
           {/* Answer Capture Container */}
           <Card>
-            <CardHeader className="py-3 px-5 border-b border-slate-800/60 flex items-center justify-between">
+            <CardHeader className="py-3 px-5 border-b border-slate-800/60 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-slate-200">
                   Your Answer Response
                 </span>
-                <Badge variant="neutral" size="sm">
+                <Badge variant="neutral" size="sm" className="tabular-nums">
                   {currentWords} words
                 </Badge>
               </div>
@@ -439,17 +505,34 @@ export function InterviewStudio({
               </Badge>
             </CardHeader>
 
-            <CardContent className="p-4">
+            <CardContent className="p-4 space-y-3">
               <div className="aspect-video w-full rounded-lg bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center relative">
                 {camera.status === 'active' && camera.stream ? (
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    className="w-full h-full object-cover transform -scale-x-100"
-                    aria-label="Webcam self-view preview"
-                  />
+                  <>
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      playsInline
+                      muted
+                      className="w-full h-full object-cover transform -scale-x-100 animate-fade-in"
+                      aria-label="Webcam self-view preview"
+                    />
+                    <HandLandmarkOverlay
+                      hands={gesture.telemetry.hands}
+                      active={gestureEnabled && gesture.telemetry.inferenceActive}
+                      videoRef={videoRef}
+                    />
+                    <FaceLandmarkOverlay
+                      guidePoints={headPose.telemetry.guidePoints}
+                      active={
+                        headPoseEnabled &&
+                        !headPosePaused &&
+                        faceOverlayVisible &&
+                        headPose.telemetry.trackingStatus === 'face_detected'
+                      }
+                      videoRef={videoRef}
+                    />
+                  </>
                 ) : (
                   <div className="text-center p-4 text-slate-500">
                     <VideoOff className="w-8 h-8 mx-auto mb-1 stroke-[1.5]" />
@@ -458,13 +541,24 @@ export function InterviewStudio({
                 )}
               </div>
 
-              <div className="mt-3">
+              {camera.error && (
+                <Alert variant="error" title={camera.error.message}>
+                  <p className="text-[11px]">{camera.error.recoveryAction}</p>
+                </Alert>
+              )}
+
+              <div>
                 {camera.status === 'active' ? (
                   <Button
                     variant="outline"
                     size="sm"
                     className="w-full text-xs"
-                    onClick={camera.stopCamera}
+                    onClick={() => {
+                      setGestureEnabled(false);
+                      setHeadPoseEnabled(false);
+                      setHeadPosePaused(false);
+                      camera.stopCamera();
+                    }}
                     leftIcon={<VideoOff className="w-3.5 h-3.5" />}
                   >
                     Hide Self-View
@@ -485,6 +579,30 @@ export function InterviewStudio({
             </CardContent>
           </Card>
 
+          {/* Opt-in Head Orientation Monitor */}
+          <HeadOrientationMonitorPanel
+            isCameraActive={camera.status === 'active' && Boolean(camera.stream)}
+            isEnabled={headPoseEnabled}
+            isPaused={headPosePaused}
+            overlayVisible={faceOverlayVisible}
+            delegateUsed={headPose.delegateUsed}
+            onToggleEnabled={() => {
+              setHeadPoseEnabled((prev) => !prev);
+              setHeadPosePaused(false);
+            }}
+            onTogglePause={() => setHeadPosePaused((prev) => !prev)}
+            onToggleOverlay={() => setFaceOverlayVisible((prev) => !prev)}
+            telemetry={headPose.telemetry}
+          />
+
+          {/* Opt-in Hand Landmark & Gesture Monitor */}
+          <GestureMonitorPanel
+            isCameraActive={camera.status === 'active' && Boolean(camera.stream)}
+            isEnabled={gestureEnabled}
+            onToggle={() => setGestureEnabled((prev) => !prev)}
+            telemetry={gesture.telemetry}
+          />
+
           {/* Microphone Signal Level Meter Card (Opt-in) */}
           <Card>
             <CardHeader className="py-3 px-4 flex items-center justify-between">
@@ -500,15 +618,10 @@ export function InterviewStudio({
             <CardContent className="p-4 space-y-3">
               {microphone.status === 'active' ? (
                 <>
-                  <div className="w-full h-2 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-75"
-                      style={{ width: `${microphone.audioLevel}%` }}
-                    />
-                  </div>
+                  <AudioLevelBars level={microphone.audioLevel} barCount={12} />
                   <div className="flex items-center justify-between text-[10px] text-slate-400">
                     <span>Input: {microphone.audioLevel > 5 ? 'Signal Detected' : 'Silent'}</span>
-                    <span className="font-mono">{microphone.audioLevel}%</span>
+                    <span className="font-mono tabular-nums">{microphone.audioLevel}%</span>
                   </div>
                   <Button
                     variant="outline"

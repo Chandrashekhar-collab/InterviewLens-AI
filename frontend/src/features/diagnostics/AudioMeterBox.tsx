@@ -1,6 +1,6 @@
 import React from 'react';
 import { Mic, MicOff, Volume2, ShieldCheck } from 'lucide-react';
-import { Button, Badge, Alert } from '../../components/common';
+import { Button, Badge, Alert, AudioLevelBars } from '../../components/common';
 import { HardwareDeviceStatus, HardwareError } from '../../types/hardware';
 
 export interface AudioMeterBoxProps {
@@ -49,23 +49,11 @@ export function AudioMeterBox({
                   <Volume2 className={`w-4 h-4 ${isLevelActive ? 'text-emerald-400' : 'text-slate-400'}`} />
                   Input Signal Level
                 </span>
-                <span className="font-mono text-slate-400">{audioLevel}%</span>
+                <span className="font-mono tabular-nums text-slate-300">{audioLevel}%</span>
               </div>
 
-              {/* Multi-segment Level Bar */}
-              <div
-                role="progressbar"
-                aria-valuenow={audioLevel}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Microphone input volume level"
-                className="w-full h-3 rounded-full bg-slate-900 border border-slate-800 overflow-hidden flex"
-              >
-                <div
-                  className="h-full transition-all duration-75 rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500"
-                  style={{ width: `${audioLevel}%` }}
-                />
-              </div>
+              {/* Reactive RMS Segmented Visualizer (Strict real-data driven) */}
+              <AudioLevelBars level={audioLevel} barCount={16} />
 
               <div className="flex items-center justify-between text-[11px] text-slate-400">
                 <span>Silent (0%)</span>

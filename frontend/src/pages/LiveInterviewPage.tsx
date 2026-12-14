@@ -44,13 +44,13 @@ export function LiveInterviewPage() {
   return (
     <div className="space-y-6">
       {stage === 'setup' && (
-        <>
+        <div className="animate-fade-up">
           <PageHeader
-            title="Technical & Behavioral Interview Studio"
+            title="Technical &amp; Behavioral Interview Studio"
             subtitle="Practice realistic interview questions with optional local camera self-view and speech dictation"
             badge={
               <Badge variant="default" size="sm" hasDot>
-                Offline-First Mock Engine
+                Local Question Bank
               </Badge>
             }
             actions={
@@ -62,7 +62,7 @@ export function LiveInterviewPage() {
             }
           />
           <InterviewSetup onStart={handleStart} />
-        </>
+        </div>
       )}
 
       {stage === 'studio' && config && questions.length > 0 && (

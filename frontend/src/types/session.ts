@@ -1,3 +1,6 @@
+import { GestureSessionSummary } from './gesture';
+import { HeadOrientationSessionSummary } from './headOrientation';
+
 export type InterviewCategory =
   | 'software_engineering'
   | 'data_analytics'
@@ -41,6 +44,8 @@ export interface InterviewSessionSummary {
   questionsTotal: number;
   questionsAnswered: number;
   answers: QuestionAnswer[];
+  gestureSummary?: GestureSessionSummary;
+  headOrientationSummary?: HeadOrientationSessionSummary;
   completedAt: string;
 }
 
@@ -61,5 +66,7 @@ export interface PresentationSessionSummary {
   varianceSeconds: number;
   completedSlides: number;
   totalSlides: number;
+  gestureSummary?: GestureSessionSummary;
+  headOrientationSummary?: HeadOrientationSessionSummary;
   completedAt: string;
 }

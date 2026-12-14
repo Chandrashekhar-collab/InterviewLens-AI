@@ -34,8 +34,8 @@ export function DeviceSelectorRow({
       : [{ value: '', label: 'No microphone detected / Permission needed' }];
 
   return (
-    <div className="rounded-xl bg-slate-900 border border-slate-800 p-5 space-y-4">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800/60">
+    <div className="rounded-xl bg-slate-900/95 border border-slate-800 shadow-surface-highlight p-5 space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800/60">
         <div>
           <h3 className="text-sm font-semibold text-slate-100">Hardware Input Routing</h3>
           <p className="text-xs text-slate-400 mt-0.5">
@@ -47,6 +47,7 @@ export function DeviceSelectorRow({
           size="sm"
           onClick={onRefresh}
           isLoading={isRefreshing}
+          className="w-full sm:w-auto shrink-0"
           leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
         >
           Refresh Devices

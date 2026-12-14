@@ -15,21 +15,21 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const baseStyles =
-    'inline-flex items-center font-medium rounded-full select-none';
+    'inline-flex items-center font-medium rounded-full select-none transition-colors duration-150';
 
   const variants = {
     default:
-      'bg-brand-950/70 text-brand-300 border border-brand-800/60',
+      'bg-brand-950/75 text-brand-300 border border-brand-800/60',
     neutral:
       'bg-slate-800/80 text-slate-300 border border-slate-700/60',
     success:
-      'bg-emerald-950/70 text-emerald-300 border border-emerald-800/60',
+      'bg-emerald-950/75 text-emerald-300 border border-emerald-800/60',
     warning:
-      'bg-amber-950/70 text-amber-300 border border-amber-800/60',
+      'bg-amber-950/75 text-amber-300 border border-amber-800/60',
     error:
-      'bg-rose-950/70 text-rose-300 border border-rose-800/60',
+      'bg-rose-950/75 text-rose-300 border border-rose-800/60',
     info:
-      'bg-sky-950/70 text-sky-300 border border-sky-800/60',
+      'bg-sky-950/75 text-sky-300 border border-sky-800/60',
   };
 
   const dotColors = {
@@ -42,7 +42,7 @@ export function Badge({
   };
 
   const sizes = {
-    sm: 'text-[11px] px-2 py-0.5 gap-1.5',
+    sm: 'text-[11px] px-2.5 py-0.5 gap-1.5',
     md: 'text-xs px-2.5 py-1 gap-1.5',
   };
 

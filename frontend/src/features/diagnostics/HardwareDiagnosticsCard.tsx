@@ -131,9 +131,9 @@ export function HardwareDiagnosticsCard() {
 
   const readinessBanners = {
     not_started: (
-      <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400">
+      <div className="p-4 rounded-xl bg-slate-900/95 border border-slate-800 shadow-surface-highlight flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 shrink-0">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
@@ -147,6 +147,7 @@ export function HardwareDiagnosticsCard() {
           variant="primary"
           size="sm"
           onClick={handleStartAll}
+          className="w-full sm:w-auto shrink-0"
           leftIcon={<Play className="w-3.5 h-3.5" />}
         >
           Run Full Pre-Flight Test
@@ -154,9 +155,9 @@ export function HardwareDiagnosticsCard() {
       </div>
     ),
     in_progress: (
-      <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-800/60 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-amber-900/50 flex items-center justify-center text-amber-400">
+      <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-amber-900/50 flex items-center justify-center text-amber-400 shrink-0">
             <AlertTriangle className="w-5 h-5 animate-pulse" />
           </div>
           <div>
@@ -169,9 +170,9 @@ export function HardwareDiagnosticsCard() {
       </div>
     ),
     partial: (
-      <div className="p-4 rounded-xl bg-sky-950/40 border border-sky-800/60 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-sky-900/50 flex items-center justify-center text-sky-400">
+      <div className="p-4 rounded-xl bg-sky-950/40 border border-sky-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-sky-900/50 flex items-center justify-center text-sky-400 shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
@@ -185,6 +186,7 @@ export function HardwareDiagnosticsCard() {
           variant="danger"
           size="sm"
           onClick={handleStopAll}
+          className="w-full sm:w-auto shrink-0"
           leftIcon={<Square className="w-3.5 h-3.5" />}
         >
           Stop Active Tests
@@ -192,9 +194,9 @@ export function HardwareDiagnosticsCard() {
       </div>
     ),
     ready: (
-      <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-800/60 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-emerald-900/50 flex items-center justify-center text-emerald-400">
+      <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-emerald-900/50 flex items-center justify-center text-emerald-400 shrink-0">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
@@ -208,6 +210,7 @@ export function HardwareDiagnosticsCard() {
           variant="danger"
           size="sm"
           onClick={handleStopAll}
+          className="w-full sm:w-auto shrink-0"
           leftIcon={<Square className="w-3.5 h-3.5" />}
         >
           Stop All Tests
@@ -215,9 +218,9 @@ export function HardwareDiagnosticsCard() {
       </div>
     ),
     blocked: (
-      <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-800/60 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-rose-900/50 flex items-center justify-center text-rose-400">
+      <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-rose-900/50 flex items-center justify-center text-rose-400 shrink-0">
             <XCircle className="w-5 h-5" />
           </div>
           <div>
@@ -231,6 +234,7 @@ export function HardwareDiagnosticsCard() {
           variant="outline"
           size="sm"
           onClick={handleRefresh}
+          className="w-full sm:w-auto shrink-0"
         >
           Retry Diagnostics
         </Button>

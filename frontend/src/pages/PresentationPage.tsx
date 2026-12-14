@@ -35,7 +35,7 @@ export function PresentationPage() {
   return (
     <div className="space-y-6">
       {stage === 'setup' && (
-        <>
+        <div className="animate-fade-up">
           <PageHeader
             title="Presentation Rehearsal Studio"
             subtitle="Rehearse slide-by-slide presentations with pacing stopwatch, outline teleprompter, and opt-in hardware tools"
@@ -53,7 +53,7 @@ export function PresentationPage() {
             }
           />
           <PresentationSetup onStart={handleStart} />
-        </>
+        </div>
       )}
 
       {stage === 'studio' && config && (

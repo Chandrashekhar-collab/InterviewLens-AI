@@ -38,7 +38,7 @@ export function InterviewSetup({ onStart }: InterviewSetupProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-6 animate-fade-in">
+    <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-6 animate-fade-up">
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2 mb-1">
@@ -48,7 +48,7 @@ export function InterviewSetup({ onStart }: InterviewSetupProps) {
             <CardTitle>Configure Mock Interview Session</CardTitle>
           </div>
           <CardDescription>
-            Select your target professional domain, difficulty level, and session preferences. Questions are served offline from the local question engine.
+            Select your target professional domain, difficulty level, and session preferences. Questions are served locally from the built-in question bank; optional voice dictation uses your browser&apos;s Speech API when supported.
           </CardDescription>
         </CardHeader>
 

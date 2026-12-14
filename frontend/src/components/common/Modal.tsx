@@ -103,15 +103,15 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
-        className={`w-full ${sizeClasses[size]} rounded-xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden flex flex-col`}
+        className={`w-full ${sizeClasses[size]} max-h-[90vh] rounded-xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden flex flex-col animate-modal-in`}
       >
-        <div className="flex items-center justify-between p-5 border-b border-slate-800/60">
+        <div className="flex items-start justify-between gap-3 p-5 border-b border-slate-800/70">
           <div>
             <h2 id={titleId} className="text-base font-semibold text-slate-100">
               {title}
             </h2>
             {description && (
-              <p id={descId} className="text-xs text-slate-400 mt-0.5">
+              <p id={descId} className="text-xs text-slate-400 mt-1 leading-relaxed">
                 {description}
               </p>
             )}
@@ -121,18 +121,18 @@ export function Modal({
             size="sm"
             onClick={onClose}
             aria-label="Close modal"
-            className="text-slate-400 hover:text-slate-200 p-1.5"
+            className="text-slate-400 hover:text-slate-100 p-1.5 shrink-0"
           >
             <X className="w-4 h-4" />
           </Button>
         </div>
 
-        <div className="p-5 overflow-y-auto max-h-[70vh] text-sm text-slate-300">
+        <div className="p-5 overflow-y-auto flex-1 text-sm text-slate-300">
           {children}
         </div>
 
         {footer && (
-          <div className="p-4 bg-slate-900/60 border-t border-slate-800/60 flex items-center justify-end gap-2">
+          <div className="p-4 bg-slate-950/60 border-t border-slate-800/70 flex flex-wrap items-center justify-end gap-2">
             {footer}
           </div>
         )}
