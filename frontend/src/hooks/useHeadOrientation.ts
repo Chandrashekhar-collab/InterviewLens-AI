@@ -10,6 +10,7 @@ import {
   HeadPoseThresholds,
   TrackingReliabilityLevel,
 } from '../types/headOrientation';
+import type { HeadOrientationSample } from '../types/api';
 import {
   classifyHeadDirection,
   createLocalFaceLandmarker,
@@ -20,6 +21,9 @@ import {
 
 const INFERENCE_INTERVAL_MS = 135; // ~7.4 FPS staggered alongside gesture inference (~10 FPS)
 const EMA_ALPHA = 0.35; // Exponential smoothing factor for jitter-free approximate degrees
+const DEFAULT_TELEMETRY_SAMPLE_INTERVAL_MS = 250; // ~4 samples/sec
+const MIN_TELEMETRY_SAMPLE_INTERVAL_MS = 100;
+const MAX_TELEMETRY_BUFFER_CAPACITY = 5000;
 
 export interface UseHeadOrientationOptions {
   videoRef: RefObject<HTMLVideoElement>;
@@ -28,6 +32,13 @@ export interface UseHeadOrientationOptions {
   isPaused?: boolean;
   includeOverlayPoints?: boolean;
   thresholds?: HeadPoseThresholds;
+  collectTelemetrySamples?: boolean;
+  telemetrySampleIntervalMs?: number;
+  maxTelemetrySamples?: number;
+}
+
+function clampAngleDeg(value: number): number {
+  return Math.max(-180, Math.min(180, value));
 }
 
 interface InternalHeadMetrics {
@@ -94,6 +105,9 @@ export function useHeadOrientation({
   isPaused = false,
   includeOverlayPoints = false,
   thresholds = DEFAULT_HEAD_POSE_THRESHOLDS,
+  collectTelemetrySamples = false,
+  telemetrySampleIntervalMs = DEFAULT_TELEMETRY_SAMPLE_INTERVAL_MS,
+  maxTelemetrySamples = MAX_TELEMETRY_BUFFER_CAPACITY,
 }: UseHeadOrientationOptions) {
   const [delegateUsed, setDelegateUsed] = useState<'GPU' | 'CPU' | null>(null);
   const [telemetry, setTelemetry] = useState<HeadOrientationTelemetry>({
@@ -126,6 +140,41 @@ export function useHeadOrientation({
   const includeOverlayRef = useRef<boolean>(includeOverlayPoints);
   includeOverlayRef.current = includeOverlayPoints;
 
+  const sampleBufferRef = useRef<HeadOrientationSample[]>([]);
+  const lastBufferedSampleAtRef = useRef<number>(0);
+  const collectSamplesRef = useRef<boolean>(collectTelemetrySamples);
+  collectSamplesRef.current = collectTelemetrySamples;
+  const sampleIntervalMsRef = useRef<number>(
+    Math.max(MIN_TELEMETRY_SAMPLE_INTERVAL_MS, Math.trunc(telemetrySampleIntervalMs)),
+  );
+  sampleIntervalMsRef.current = Math.max(
+    MIN_TELEMETRY_SAMPLE_INTERVAL_MS,
+    Math.trunc(telemetrySampleIntervalMs),
+  );
+  const maxSamplesRef = useRef<number>(
+    Math.max(1, Math.min(MAX_TELEMETRY_BUFFER_CAPACITY, Math.trunc(maxTelemetrySamples))),
+  );
+  maxSamplesRef.current = Math.max(
+    1,
+    Math.min(MAX_TELEMETRY_BUFFER_CAPACITY, Math.trunc(maxTelemetrySamples)),
+  );
+
+  const clearTelemetrySamples = useCallback(() => {
+    sampleBufferRef.current = [];
+    lastBufferedSampleAtRef.current = 0;
+  }, []);
+
+  const getTelemetrySamples = useCallback((): HeadOrientationSample[] => {
+    return sampleBufferRef.current.slice();
+  }, []);
+
+  const consumeTelemetrySamples = useCallback((): HeadOrientationSample[] => {
+    const exported = sampleBufferRef.current;
+    sampleBufferRef.current = [];
+    lastBufferedSampleAtRef.current = 0;
+    return exported;
+  }, []);
+
   const stopLoop = useCallback(() => {
     if (rafIdRef.current !== null) {
       cancelAnimationFrame(rafIdRef.current);
@@ -149,6 +198,7 @@ export function useHeadOrientation({
 
   const resetSessionMetrics = useCallback(() => {
     metricsRef.current = createEmptyHeadMetrics();
+    clearTelemetrySamples();
     setTelemetry({
       trackingStatus: 'standby',
       error: null,
@@ -167,7 +217,7 @@ export function useHeadOrientation({
       reliability: 'insufficient',
       guidePoints: null,
     });
-  }, []);
+  }, [clearTelemetrySamples]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -175,8 +225,9 @@ export function useHeadOrientation({
       isMountedRef.current = false;
       runIdRef.current += 1;
       disposeLandmarker();
+      clearTelemetrySamples();
     };
-  }, [disposeLandmarker]);
+  }, [disposeLandmarker, clearTelemetrySamples]);
 
   // Handle tab visibility changes to pause delta accumulation cleanly
   useEffect(() => {
@@ -437,6 +488,36 @@ export function useHeadOrientation({
                 thresholds.minReliableFrames
               );
 
+              // Record bounded timestamped sample only when sample collection is explicitly enabled
+              if (
+                collectSamplesRef.current &&
+                sampleBufferRef.current.length < maxSamplesRef.current &&
+                (lastBufferedSampleAtRef.current === 0 ||
+                  now - lastBufferedSampleAtRef.current >= sampleIntervalMsRef.current)
+              ) {
+                lastBufferedSampleAtRef.current = now;
+                const sampleTimestampMs = Math.max(0, Math.trunc(monotonicMs));
+                if (faceCount > 0 && activeAngles) {
+                  sampleBufferRef.current.push({
+                    timestamp_ms: sampleTimestampMs,
+                    face_detected: true,
+                    yaw_deg: clampAngleDeg(activeAngles.yawDeg),
+                    pitch_deg: clampAngleDeg(activeAngles.pitchDeg),
+                    roll_deg: clampAngleDeg(activeAngles.rollDeg),
+                    confidence: null,
+                  });
+                } else {
+                  sampleBufferRef.current.push({
+                    timestamp_ms: sampleTimestampMs,
+                    face_detected: false,
+                    yaw_deg: null,
+                    pitch_deg: null,
+                    roll_deg: null,
+                    confidence: null,
+                  });
+                }
+              }
+
               setTelemetry({
                 trackingStatus: status,
                 error: null,
@@ -629,6 +710,9 @@ export function useHeadOrientation({
     telemetry,
     delegateUsed,
     getSummary,
+    getTelemetrySamples,
+    consumeTelemetrySamples,
+    clearTelemetrySamples,
     resetSessionMetrics,
     disposeLandmarker,
   };

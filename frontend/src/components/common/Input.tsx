@@ -33,15 +33,15 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-medium text-slate-300 mb-1.5"
+            className="block text-xs font-medium text-ink mb-1.5"
           >
             {label}
-            {required && <span className="text-rose-400 ml-1" aria-hidden="true">*</span>}
+            {required && <span className="text-[#DC2626] ml-1" aria-hidden="true">*</span>}
           </label>
         )}
         <div className="relative flex items-center">
           {leftIcon && (
-            <div className="absolute left-3 text-slate-400 pointer-events-none flex items-center" aria-hidden="true">
+            <div className="absolute left-3 text-ink-secondary pointer-events-none flex items-center" aria-hidden="true">
               {leftIcon}
             </div>
           )}
@@ -51,25 +51,25 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             disabled={disabled}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
-            className={`w-full rounded-lg bg-slate-950/80 border text-slate-100 placeholder-slate-500 text-sm py-2 px-3 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`w-full rounded-lg bg-canvas border text-ink placeholder-[#9CA3AF] text-sm py-2 px-3 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:bg-surface-subtle disabled:opacity-60 disabled:cursor-not-allowed ${
               error
-                ? 'border-rose-500/80 focus-visible:ring-rose-400'
-                : 'border-slate-800 hover:border-slate-700 focus:border-brand-500'
+                ? 'border-[#DC2626] focus-visible:ring-[#DC2626]'
+                : 'border-line-strong hover:border-[#9CA3AF] focus:border-ink'
             } ${leftIcon ? 'pl-9' : ''} ${rightIcon ? 'pr-9' : ''} ${className}`}
             {...props}
           />
           {rightIcon && (
-            <div className="absolute right-3 text-slate-400 pointer-events-none flex items-center" aria-hidden="true">
+            <div className="absolute right-3 text-ink-secondary pointer-events-none flex items-center" aria-hidden="true">
               {rightIcon}
             </div>
           )}
         </div>
         {error ? (
-          <p id={errorId} className="text-xs text-rose-400 mt-1 font-medium" role="alert">
+          <p id={errorId} className="text-xs text-[#B91C1C] mt-1 font-medium" role="alert">
             {error}
           </p>
         ) : helperText ? (
-          <p id={helperId} className="text-xs text-slate-400 mt-1">
+          <p id={helperId} className="text-xs text-ink-secondary mt-1">
             {helperText}
           </p>
         ) : null}

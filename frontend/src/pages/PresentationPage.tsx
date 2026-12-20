@@ -3,6 +3,12 @@ import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader, Badge, Button } from '../components/common';
 import { PresentationSetup, PresentationStudio, PresentationCompletion } from '../features/presentation';
+import {
+  createPresentation,
+  startPresentation,
+  toNormalizedApiError,
+} from '../services/api';
+import type { SessionUuid } from '../types/api';
 import { PresentationConfig, PresentationSessionSummary } from '../types/session';
 
 type PresentationStage = 'setup' | 'studio' | 'completion';
@@ -11,24 +17,61 @@ export function PresentationPage() {
   const [stage, setStage] = useState<PresentationStage>('setup');
   const [config, setConfig] = useState<PresentationConfig | null>(null);
   const [summary, setSummary] = useState<PresentationSessionSummary | null>(null);
+  const [livePresentationId, setLivePresentationId] = useState<SessionUuid | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
 
-  const handleStart = (newConfig: PresentationConfig) => {
-    setConfig(newConfig);
-    setStage('studio');
+  const handleStart = async (newConfig: PresentationConfig) => {
+    setStartError(null);
+
+    if (!newConfig.liveMode) {
+      setLivePresentationId(null);
+      setConfig(newConfig);
+      setStage('studio');
+      return;
+    }
+
+    setIsStarting(true);
+    try {
+      const created = await createPresentation({
+        title: newConfig.title,
+        topic: newConfig.topic || newConfig.title,
+        target_audience: newConfig.targetAudience || 'technical_panel',
+        target_duration_seconds: newConfig.targetDurationMinutes * 60,
+        slide_outline: newConfig.slides.map((s) => s.title),
+      });
+
+      await startPresentation(created.id);
+
+      setLivePresentationId(created.id);
+      setConfig(newConfig);
+      setStage('studio');
+    } catch (error) {
+      const normalized = toNormalizedApiError(error);
+      setStartError(normalized.message);
+      setLivePresentationId(null);
+    } finally {
+      setIsStarting(false);
+    }
   };
 
   const handleComplete = (sessionSummary: PresentationSessionSummary) => {
     setSummary(sessionSummary);
+    setLivePresentationId(null);
     setStage('completion');
   };
 
   const handleCancel = () => {
     setStage('setup');
     setConfig(null);
+    setLivePresentationId(null);
+    setStartError(null);
   };
 
   const handleRestart = () => {
     setSummary(null);
+    setLivePresentationId(null);
+    setStartError(null);
     setStage('setup');
   };
 
@@ -52,13 +95,19 @@ export function PresentationPage() {
               </Link>
             }
           />
-          <PresentationSetup onStart={handleStart} />
+          <PresentationSetup
+            onStart={handleStart}
+            isStarting={isStarting}
+            startError={startError}
+          />
         </div>
       )}
 
       {stage === 'studio' && config && (
         <PresentationStudio
           config={config}
+          presentationId={livePresentationId ?? undefined}
+          isLiveMode={Boolean(config.liveMode && livePresentationId)}
           onComplete={handleComplete}
           onCancel={handleCancel}
         />

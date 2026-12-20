@@ -8,11 +8,28 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#05070B',
+        canvas: '#FFFFFF',
         surface: {
-          card: '#0C111B',
-          elevated: '#101725',
-          subtle: '#151C2B',
+          card: '#FFFFFF',
+          elevated: '#FFFFFF',
+          subtle: '#F5F6F7',
+        },
+        ink: {
+          DEFAULT: '#171717',
+          hover: '#262626',
+          secondary: '#6B7280',
+          muted: '#6B7280',
+        },
+        line: {
+          DEFAULT: '#E5E7EB',
+          strong: '#D1D5DB',
+        },
+        accent: {
+          DEFAULT: '#16A34A',
+          dark: '#15803D',
+          darker: '#166534',
+          tint: '#F0FDF4',
+          border: '#BBF7D0',
         },
         slate: {
           850: '#151f32',
@@ -47,9 +64,11 @@ export default {
         ],
       },
       boxShadow: {
-        'subtle-glow': '0 0 24px -6px rgba(99, 102, 241, 0.22)',
-        'card-lift': '0 16px 36px -10px rgba(0, 0, 0, 0.7), 0 4px 16px -4px rgba(99, 102, 241, 0.12)',
-        'surface-highlight': 'inset 0 1px 0 0 rgba(255, 255, 255, 0.05)',
+        'card': '0 1px 2px 0 rgba(16, 24, 40, 0.04)',
+        'card-hover': '0 6px 16px -4px rgba(16, 24, 40, 0.07), 0 2px 6px -2px rgba(16, 24, 40, 0.03)',
+        'subtle-glow': '0 0 0 1px rgba(22, 163, 74, 0.14), 0 4px 14px -4px rgba(22, 163, 74, 0.12)',
+        'card-lift': '0 8px 20px -6px rgba(16, 24, 40, 0.08), 0 2px 6px -2px rgba(16, 24, 40, 0.04)',
+        'surface-highlight': 'inset 0 1px 0 0 rgba(255, 255, 255, 0.8)',
       },
       borderRadius: {
         'sm': '4px',

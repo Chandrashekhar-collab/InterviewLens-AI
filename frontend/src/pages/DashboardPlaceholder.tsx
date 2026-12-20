@@ -52,11 +52,11 @@ export function DashboardPlaceholder() {
       description:
         'Practice curated technical, behavioral, and problem-solving prompts with monotonic per-question timing, hints, and keyboard/optional speech input.',
       icon: Video,
-      accentBar: 'from-brand-500 to-indigo-400',
-      iconBox: 'bg-brand-500/10 border-brand-400/25 text-brand-300',
+      accentBar: 'bg-ink',
+      iconBox: 'bg-surface-subtle border-line text-ink',
       statusLabel: 'Live Studio',
-      statusDot: 'bg-emerald-400',
-      statusText: 'text-emerald-300',
+      statusDot: 'bg-accent',
+      statusText: 'text-accent-dark',
       highlights: ['20-prompt local bank', 'Optional Web Speech STT', 'Opt-in mirror & RMS meter'],
       to: '/interview',
       cta: 'Start Interview',
@@ -68,11 +68,11 @@ export function DashboardPlaceholder() {
       description:
         'Rehearse custom slide outlines with a precision digital stopwatch, automated warning boundaries, and actual slide coverage summaries.',
       icon: Presentation,
-      accentBar: 'from-violet-500 to-cyan-400',
-      iconBox: 'bg-violet-500/10 border-violet-400/25 text-violet-300',
+      accentBar: 'bg-accent',
+      iconBox: 'bg-accent-tint border-accent-border text-accent-dark',
       statusLabel: 'Live Studio',
-      statusDot: 'bg-emerald-400',
-      statusText: 'text-emerald-300',
+      statusDot: 'bg-accent',
+      statusText: 'text-accent-dark',
       highlights: ['Editable slide teleprompter', 'Under/overtime variance', 'Opt-in presenter tools'],
       to: '/presentation',
       cta: 'Start Rehearsal',
@@ -82,16 +82,16 @@ export function DashboardPlaceholder() {
       id: 'reports',
       title: 'Assessment Reports',
       description:
-        'Planned multi-session analytics and historical scorecard comparisons. Immediate volatile summaries currently display right after each completed run.',
+        'Review persisted interview scorecards, adaptive question progression, presentation slide coverage, and recorded CV telemetry across sessions.',
       icon: BarChart3,
-      accentBar: 'from-slate-600 to-slate-500',
-      iconBox: 'bg-slate-800/80 border-white/10 text-slate-300',
-      statusLabel: 'Planned (Milestone 5)',
-      statusDot: 'bg-amber-400',
-      statusText: 'text-amber-300',
-      highlights: ['Persisted history pending', 'Observable WPM spec', 'Zero simulated scores'],
+      accentBar: 'bg-line-strong',
+      iconBox: 'bg-surface-subtle border-line text-ink',
+      statusLabel: 'Persisted Reports',
+      statusDot: 'bg-accent',
+      statusText: 'text-accent-dark',
+      highlights: ['Persisted session history', 'Per-question evaluations', 'Zero simulated scores'],
       to: '/reports',
-      cta: 'View Specification',
+      cta: 'View Reports',
       stagger: 'stagger-3',
     },
   ];
@@ -101,7 +101,7 @@ export function DashboardPlaceholder() {
       step: '01',
       title: 'Pre-Flight Diagnostics',
       availability: 'Available Now',
-      availabilityStyle: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25',
+      availabilityStyle: 'text-accent-dark bg-accent-tint border-accent-border',
       description:
         'Explicitly test webcam feed and Web Audio RMS microphone levels in your browser without recording.',
       link: '/diagnostics',
@@ -111,7 +111,7 @@ export function DashboardPlaceholder() {
       step: '02',
       title: 'Studio Rehearsal',
       availability: 'Available Now',
-      availabilityStyle: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25',
+      availabilityStyle: 'text-accent-dark bg-accent-tint border-accent-border',
       description:
         'Complete a timed Interview or Presentation session using local prompts, slide notes, and optional voice input.',
       link: '/interview',
@@ -120,12 +120,12 @@ export function DashboardPlaceholder() {
     {
       step: '03',
       title: 'Assessment Summary',
-      availability: 'In-Session Live • History M5',
-      availabilityStyle: 'text-cyan-300 bg-cyan-500/10 border-cyan-500/25',
+      availability: 'Persisted Reports Live',
+      availabilityStyle: 'text-ink bg-surface-subtle border-line-strong',
       description:
-        'Review immediate word counts, durations, and slide coverage at session end; longitudinal charts arrive in Milestone 5.',
+        'Review immediate local summaries at session end or sign in to inspect persisted backend scorecards, rubric evaluations, and session history.',
       link: '/reports',
-      linkLabel: 'View Spec',
+      linkLabel: 'Open Reports',
     },
   ];
 
@@ -136,23 +136,23 @@ export function DashboardPlaceholder() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Narrative & CTAs */}
           <div className="lg:col-span-7 space-y-5 animate-fade-up">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-elevated border border-white/[0.08] text-[11px] font-medium text-slate-300 shadow-surface-highlight">
-              <Sparkles className="w-3.5 h-3.5 text-brand-400" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-subtle border border-line text-[11px] font-medium text-ink-secondary">
+              <Sparkles className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
               <span>Adaptive AI-Based Interview &amp; Presentation Assessment</span>
             </div>
 
             <h1
               id="hero-heading"
-              className="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-white leading-[1.12]"
+              className="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-ink leading-[1.12]"
             >
               Structured practice for{' '}
-              <span className="bg-gradient-to-r from-indigo-300 via-violet-300 to-cyan-300 bg-[length:200%_auto] animate-gradient-pan bg-clip-text text-transparent">
+              <span className="text-accent-dark">
                 high-stakes interviews &amp; presentations.
               </span>
             </h1>
 
-            <p className="text-sm sm:text-[15px] text-slate-300/90 leading-relaxed max-w-xl">
-              Rehearse technical prompts and slide decks with precision timing, real-time microphone RMS checks, and opt-in camera self-view—designed around observable delivery metrics and zero media storage.
+            <p className="text-sm sm:text-[15px] text-ink-secondary leading-relaxed max-w-xl">
+              Rehearse technical prompts and slide decks with precision timing, real-time microphone RMS checks, and opt-in camera telemetry—designed around observable delivery metrics.
             </p>
 
             {/* Primary & Secondary CTAs */}
@@ -161,7 +161,7 @@ export function DashboardPlaceholder() {
                 <Button
                   variant="primary"
                   size="lg"
-                  className="group shadow-subtle-glow"
+                  className="group"
                   rightIcon={
                     <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                   }
@@ -172,10 +172,9 @@ export function DashboardPlaceholder() {
 
               <Link to="/presentation">
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   size="lg"
-                  className="bg-surface-elevated hover:bg-surface-subtle border-white/[0.1]"
-                  leftIcon={<Presentation className="w-4 h-4 text-cyan-400" />}
+                  leftIcon={<Presentation className="w-4 h-4 text-accent" />}
                 >
                   Presentation Rehearsal
                 </Button>
@@ -183,10 +182,29 @@ export function DashboardPlaceholder() {
 
               <Link
                 to="/diagnostics"
-                className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-medium text-slate-400 hover:text-cyan-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 rounded-lg"
+                className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink rounded-lg"
               >
-                <Stethoscope className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
+                <Stethoscope className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
                 <span>Hardware Pre-Flight</span>
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {/* Quick Account & Reports Shortcuts (Zero Network Calls) */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs text-ink-secondary">
+              <Link
+                to="/reports"
+                className="inline-flex items-center gap-1.5 font-medium text-ink hover:text-accent-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink rounded"
+              >
+                <BarChart3 className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                <span>View Assessment Reports</span>
+              </Link>
+              <span className="text-line-strong" aria-hidden="true">•</span>
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-1 font-medium text-ink-secondary hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink rounded"
+              >
+                <span>Sign in for saved account sessions</span>
                 <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -205,16 +223,16 @@ export function DashboardPlaceholder() {
           <div>
             <h2
               id="modules-heading"
-              className="text-xs font-semibold text-brand-300 uppercase tracking-wider"
+              className="text-xs font-semibold text-accent-dark uppercase tracking-wider"
             >
               Assessment Studios
             </h2>
-            <p className="text-lg sm:text-xl font-semibold text-white tracking-tight mt-0.5">
+            <p className="text-lg sm:text-xl font-semibold text-ink tracking-tight mt-0.5">
               Choose a practice or evaluation workspace
             </p>
           </div>
-          <span className="text-xs text-slate-400">
-            Immediate summaries on completion • Persisted reports planned M5
+          <span className="text-xs text-ink-secondary">
+            Local mock summaries &amp; persisted account reports
           </span>
         </div>
 
@@ -227,10 +245,10 @@ export function DashboardPlaceholder() {
                 variant="interactive"
                 className={`group relative overflow-hidden flex flex-col justify-between animate-fade-up ${mod.stagger}`}
               >
-                {/* Top subtle gradient accent hairline */}
+                {/* Top subtle accent hairline */}
                 <div
                   aria-hidden="true"
-                  className={`h-[2px] w-full bg-gradient-to-r ${mod.accentBar} opacity-75 group-hover:opacity-100 transition-opacity`}
+                  className={`h-[2px] w-full ${mod.accentBar} opacity-80 group-hover:opacity-100 transition-opacity`}
                 />
 
                 <div className="p-5 sm:p-6 space-y-4 flex-1">
@@ -240,17 +258,17 @@ export function DashboardPlaceholder() {
                     >
                       <Icon className="w-5 h-5" aria-hidden="true" />
                     </div>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-canvas/80 border border-white/[0.06] text-[11px] font-medium">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-tint border border-accent-border text-[11px] font-medium">
                       <span className={`w-1.5 h-1.5 rounded-full ${mod.statusDot}`} aria-hidden="true" />
                       <span className={mod.statusText}>{mod.statusLabel}</span>
                     </div>
                   </div>
 
                   <div>
-                    <h3 className="text-base font-semibold text-white tracking-tight">
+                    <h3 className="text-base font-semibold text-ink tracking-tight">
                       {mod.title}
                     </h3>
-                    <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                    <p className="text-xs text-ink-secondary mt-1.5 leading-relaxed">
                       {mod.description}
                     </p>
                   </div>
@@ -259,21 +277,21 @@ export function DashboardPlaceholder() {
                     {mod.highlights.map((point) => (
                       <li
                         key={point}
-                        className="flex items-center gap-2 text-[11px] text-slate-300"
+                        className="flex items-center gap-2 text-[11px] text-ink"
                       >
-                        <span className="w-1 h-1 rounded-full bg-slate-500 shrink-0" aria-hidden="true" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
                         <span>{point}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="px-5 pb-5 pt-3 border-t border-white/[0.06]">
+                <div className="px-5 pb-5 pt-3 border-t border-line bg-surface-subtle/40 space-y-2">
                   <Link to={mod.to} className="block">
                     <Button
-                      variant={mod.id === 'reports' ? 'ghost' : 'outline'}
+                      variant={mod.id === 'interview' ? 'primary' : 'outline'}
                       size="sm"
-                      className="w-full justify-between border-white/[0.08] bg-canvas/50 hover:bg-surface-subtle group-hover:border-white/[0.16]"
+                      className="w-full justify-between"
                       rightIcon={
                         <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                       }
@@ -281,6 +299,16 @@ export function DashboardPlaceholder() {
                       {mod.cta}
                     </Button>
                   </Link>
+                  {mod.id === 'reports' && (
+                    <div className="text-center">
+                      <Link
+                        to="/login"
+                        className="text-[11px] font-medium text-ink-secondary hover:text-accent-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink rounded"
+                      >
+                        Account required for saved reports — Sign in
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </Card>
             );
@@ -295,18 +323,18 @@ export function DashboardPlaceholder() {
           aria-labelledby="readiness-heading"
           className="lg:col-span-5 flex flex-col"
         >
-          <div className="h-full rounded-2xl bg-surface-card border border-white/[0.08] shadow-surface-highlight p-5 sm:p-6 flex flex-col justify-between space-y-5 animate-fade-up stagger-2">
+          <div className="h-full rounded-2xl bg-surface-card border border-line shadow-card p-5 sm:p-6 flex flex-col justify-between space-y-5 animate-fade-up stagger-2">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center text-cyan-300">
+                  <div className="w-8 h-8 rounded-lg bg-accent-tint border border-accent-border flex items-center justify-center text-accent-dark">
                     <Stethoscope className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div>
-                    <h2 id="readiness-heading" className="text-sm font-semibold text-white">
+                    <h2 id="readiness-heading" className="text-sm font-semibold text-ink">
                       Hardware Readiness
                     </h2>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-ink-secondary">
                       Opt-in device check required before studio media use
                     </p>
                   </div>
@@ -315,32 +343,32 @@ export function DashboardPlaceholder() {
 
               {/* Truthful Status Matrix */}
               <div className="space-y-2.5">
-                <div className="p-3 rounded-xl bg-canvas/80 border border-white/[0.06] flex items-center justify-between gap-2 text-xs">
-                  <span className="text-slate-300">Browser MediaDevices API</span>
+                <div className="p-3 rounded-xl bg-surface-subtle border border-line flex items-center justify-between gap-2 text-xs">
+                  <span className="text-ink font-medium">Browser MediaDevices API</span>
                   <span
-                    className={`inline-flex items-center gap-1.5 font-medium ${
-                      mediaSupport.isSupported ? 'text-emerald-300' : 'text-rose-300'
+                    className={`inline-flex items-center gap-1.5 font-semibold ${
+                      mediaSupport.isSupported ? 'text-accent-dark' : 'text-[#B91C1C]'
                     }`}
                   >
                     {mediaSupport.isSupported ? (
                       <>
-                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
                         <span>Supported</span>
                       </>
                     ) : (
                       <>
-                        <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                        <AlertCircle className="w-3.5 h-3.5 text-[#DC2626]" aria-hidden="true" />
                         <span>Unsupported</span>
                       </>
                     )}
                   </span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-canvas/80 border border-white/[0.06] flex items-center justify-between gap-2 text-xs">
-                  <span className="text-slate-300">Origin Context Security</span>
+                <div className="p-3 rounded-xl bg-surface-subtle border border-line flex items-center justify-between gap-2 text-xs">
+                  <span className="text-ink font-medium">Origin Context Security</span>
                   <span
-                    className={`inline-flex items-center gap-1.5 font-medium ${
-                      mediaSupport.isSecureContext ? 'text-emerald-300' : 'text-amber-300'
+                    className={`inline-flex items-center gap-1.5 font-semibold ${
+                      mediaSupport.isSecureContext ? 'text-accent-dark' : 'text-[#B45309]'
                     }`}
                   >
                     <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
@@ -348,21 +376,21 @@ export function DashboardPlaceholder() {
                   </span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-canvas/80 border border-white/[0.06] flex items-center justify-between gap-2 text-xs">
-                  <span className="text-slate-300">Webcam &amp; Microphone</span>
-                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-300">
-                    <Clock className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                <div className="p-3 rounded-xl bg-surface-subtle border border-line flex items-center justify-between gap-2 text-xs">
+                  <span className="text-ink font-medium">Webcam &amp; Microphone</span>
+                  <span className="inline-flex items-center gap-1.5 font-medium text-ink-secondary">
+                    <Clock className="w-3.5 h-3.5 text-ink-secondary" aria-hidden="true" />
                     <span>Not Tested (Standby)</span>
                   </span>
                 </div>
               </div>
 
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-ink-secondary leading-relaxed">
                 Devices remain completely idle until you run an interactive diagnostic test or enable self-view inside a studio.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-white/[0.06]">
+            <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-line">
               <Link to="/diagnostics" className="flex-1 min-w-[150px]">
                 <Button
                   variant="primary"
@@ -377,7 +405,6 @@ export function DashboardPlaceholder() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="border-white/[0.08]"
                   leftIcon={<Settings className="w-3.5 h-3.5" />}
                 >
                   Settings
@@ -392,18 +419,18 @@ export function DashboardPlaceholder() {
           aria-labelledby="workflow-heading"
           className="lg:col-span-7 flex flex-col"
         >
-          <div className="h-full rounded-2xl bg-surface-card border border-white/[0.08] shadow-surface-highlight p-5 sm:p-6 flex flex-col justify-between space-y-5 animate-fade-up stagger-3">
+          <div className="h-full rounded-2xl bg-surface-card border border-line shadow-card p-5 sm:p-6 flex flex-col justify-between space-y-5 animate-fade-up stagger-3">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                 <div>
-                  <h2 id="workflow-heading" className="text-sm font-semibold text-white">
+                  <h2 id="workflow-heading" className="text-sm font-semibold text-ink">
                     Assessment Pipeline
                   </h2>
-                  <p className="text-[11px] text-slate-400">
-                    End-to-end session flow distinguishing active tools from Milestone 5 scope
+                  <p className="text-[11px] text-ink-secondary">
+                    End-to-end session workflow across pre-flight checks, live studios, and reports
                   </p>
                 </div>
-                <span className="text-[11px] font-mono text-slate-400">
+                <span className="text-[11px] font-mono text-ink-secondary px-2 py-0.5 rounded bg-surface-subtle border border-line">
                   3-Stage Flow
                 </span>
               </div>
@@ -413,7 +440,7 @@ export function DashboardPlaceholder() {
                 {/* Vertical connector line */}
                 <div
                   aria-hidden="true"
-                  className="absolute left-[15px] top-4 bottom-4 w-px bg-gradient-to-b from-cyan-500/40 via-brand-500/40 to-slate-700/40"
+                  className="absolute left-[15px] top-4 bottom-4 w-px bg-line"
                 />
 
                 {workflowSteps.map((item) => (
@@ -421,13 +448,13 @@ export function DashboardPlaceholder() {
                     key={item.step}
                     className="relative flex items-start gap-4 group"
                   >
-                    <div className="relative z-10 w-8 h-8 rounded-full bg-surface-elevated border border-white/[0.12] flex items-center justify-center text-[11px] font-mono font-bold text-brand-300 shrink-0 transition-colors group-hover:border-brand-400/50 group-hover:text-white">
+                    <div className="relative z-10 w-8 h-8 rounded-full bg-canvas border border-line-strong flex items-center justify-center text-[11px] font-mono font-bold text-ink shrink-0 transition-colors group-hover:border-accent group-hover:text-accent-dark">
                       {item.step}
                     </div>
 
-                    <div className="flex-1 rounded-xl bg-canvas/75 border border-white/[0.06] p-3.5 transition-colors duration-150 group-hover:border-white/[0.12]">
+                    <div className="flex-1 rounded-xl bg-surface-subtle border border-line p-3.5 transition-colors duration-150 group-hover:border-line-strong">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-xs font-semibold text-slate-100">
+                        <h3 className="text-xs font-semibold text-ink">
                           {item.title}
                         </h3>
                         <span
@@ -436,13 +463,13 @@ export function DashboardPlaceholder() {
                           {item.availability}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                      <p className="text-[11px] text-ink-secondary mt-1 leading-relaxed">
                         {item.description}
                       </p>
                       <div className="mt-2">
                         <Link
                           to={item.link}
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-300 hover:text-brand-200 transition-colors"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-dark hover:text-accent-darker transition-colors"
                         >
                           <span>{item.linkLabel}</span>
                           <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -516,7 +543,7 @@ export function DashboardPlaceholder() {
                     {sampleError ? 'Clear Simulated Error' : 'Trigger Validation Error'}
                   </Button>
                   {sampleError && (
-                    <span className="text-xs text-rose-400 font-medium">
+                    <span className="text-xs text-[#B91C1C] font-medium">
                       Error state active
                     </span>
                   )}
@@ -544,7 +571,7 @@ export function DashboardPlaceholder() {
               <CardContent className="space-y-6">
                 {/* Badges */}
                 <div>
-                  <p className="text-xs text-slate-400 mb-2 font-medium">Status Badges</p>
+                  <p className="text-xs text-ink-secondary mb-2 font-medium">Status Badges</p>
                   <div className="flex flex-wrap gap-2">
                     <Badge variant="default" hasDot>Primary Brand</Badge>
                     <Badge variant="success" hasDot>Nominal State</Badge>
@@ -557,19 +584,19 @@ export function DashboardPlaceholder() {
 
                 {/* Tooltips & Modal Verification */}
                 <div>
-                  <p className="text-xs text-slate-400 mb-2 font-medium">
+                  <p className="text-xs text-ink-secondary mb-2 font-medium">
                     Accessible Tooltips &amp; Dialog Trigger (Hover or Focus with Tab)
                   </p>
                   <div className="flex flex-wrap gap-3 items-center">
                     <Tooltip content="Web Speech API is an optional progressive enhancement that may depend on browser/vendor services.">
-                      <Button variant="outline" size="sm" rightIcon={<HelpCircle className="w-3.5 h-3.5 text-slate-400" />}>
+                      <Button variant="outline" size="sm" rightIcon={<HelpCircle className="w-3.5 h-3.5 text-ink-secondary" />}>
                         Speech STT Policy
                       </Button>
                     </Tooltip>
 
-                    <Tooltip content="Future Milestone 5+ specification: geometric angle estimate only. Not currently active and never measures psychological confidence.">
-                      <Button variant="outline" size="sm" rightIcon={<Sparkles className="w-3.5 h-3.5 text-brand-400" />}>
-                        Head Pose Spec (Planned)
+                    <Tooltip content="Local MediaPipe face landmarker estimates approximate head pose angles only without measuring psychological state.">
+                      <Button variant="outline" size="sm" rightIcon={<Sparkles className="w-3.5 h-3.5 text-accent" />}>
+                        Head Pose Scope
                       </Button>
                     </Tooltip>
 
@@ -586,11 +613,11 @@ export function DashboardPlaceholder() {
 
                 {/* Loading & Skeletons */}
                 <div>
-                  <p className="text-xs text-slate-400 mb-2 font-medium">Loading Skeletons &amp; Spinners</p>
+                  <p className="text-xs text-ink-secondary mb-2 font-medium">Loading Skeletons &amp; Spinners</p>
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
                       <LoadingSpinner size="sm" label="Fetching telemetry" />
-                      <span className="text-xs text-slate-400">Loading discrete telemetry sample...</span>
+                      <span className="text-xs text-ink-secondary">Loading discrete telemetry sample...</span>
                     </div>
                     <Skeleton variant="rectangular" className="h-8 w-full" />
                     <Skeleton variant="text" className="w-3/4" />
@@ -624,15 +651,15 @@ export function DashboardPlaceholder() {
           </>
         }
       >
-        <div className="space-y-3 text-xs text-slate-300">
+        <div className="space-y-3 text-xs text-ink-secondary">
           <p>
             This modal verifies the shared dialog primitive used across hardware pre-flight workflows and session conclusion confirmations.
           </p>
-          <div className="p-3 bg-canvas/80 border border-white/[0.08] rounded-lg text-slate-400">
-            <p className="font-semibold text-slate-200 mb-1">Accessibility Highlights:</p>
+          <div className="p-3 bg-surface-subtle border border-line rounded-lg text-ink-secondary">
+            <p className="font-semibold text-ink mb-1">Accessibility Highlights:</p>
             <ul className="list-disc pl-4 space-y-1">
               <li>Traps keyboard focus inside the dialog while open.</li>
-              <li>Dismisses upon pressing the <kbd className="px-1 py-0.5 bg-slate-800 rounded text-slate-200">Escape</kbd> key.</li>
+              <li>Dismisses upon pressing the <kbd className="px-1.5 py-0.5 bg-canvas border border-line rounded text-ink font-mono">Escape</kbd> key.</li>
               <li>Restores focus to the triggering button upon dismissal.</li>
               <li>Locks background body scrolling to prevent scroll jumping.</li>
             </ul>

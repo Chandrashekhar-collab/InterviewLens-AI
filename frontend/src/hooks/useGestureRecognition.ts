@@ -8,6 +8,7 @@ import {
   GestureSessionSummary,
   GestureTelemetrySnapshot,
 } from '../types/gesture';
+import type { GestureObservationSample } from '../types/api';
 import { createLocalGestureRecognizer } from '../services/vision/gestureEngine';
 
 const SUPPORTED_GESTURES: ReadonlySet<string> = new Set<GestureLabel>([
@@ -23,11 +24,18 @@ const SUPPORTED_GESTURES: ReadonlySet<string> = new Set<GestureLabel>([
 
 const INFERENCE_INTERVAL_MS = 100; // ~10 FPS for low CPU/GPU overhead on 8GB laptops
 const CONFIDENCE_THRESHOLD = 0.55;
+const DEFAULT_TELEMETRY_SAMPLE_INTERVAL_MS = 250; // ~4 samples/sec
+const MIN_TELEMETRY_SAMPLE_INTERVAL_MS = 100;
+const MAX_TELEMETRY_BUFFER_CAPACITY = 5000;
+const MOVEMENT_DETECTION_SPEED_THRESHOLD = 0.08;
 
 export interface UseGestureRecognitionOptions {
   videoRef: RefObject<HTMLVideoElement>;
   isCameraActive: boolean;
   enabled: boolean;
+  collectTelemetrySamples?: boolean;
+  telemetrySampleIntervalMs?: number;
+  maxTelemetrySamples?: number;
 }
 
 interface InternalMetrics {
@@ -71,6 +79,9 @@ export function useGestureRecognition({
   videoRef,
   isCameraActive,
   enabled,
+  collectTelemetrySamples = false,
+  telemetrySampleIntervalMs = DEFAULT_TELEMETRY_SAMPLE_INTERVAL_MS,
+  maxTelemetrySamples = MAX_TELEMETRY_BUFFER_CAPACITY,
 }: UseGestureRecognitionOptions) {
   const [engineStatus, setEngineStatus] = useState<GestureEngineStatus>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -97,6 +108,41 @@ export function useGestureRecognition({
   const lastTimestampMsRef = useRef<number>(0);
   const metricsRef = useRef<InternalMetrics>(createEmptyMetrics());
 
+  const sampleBufferRef = useRef<GestureObservationSample[]>([]);
+  const lastBufferedSampleAtRef = useRef<number>(0);
+  const collectSamplesRef = useRef<boolean>(collectTelemetrySamples);
+  collectSamplesRef.current = collectTelemetrySamples;
+  const sampleIntervalMsRef = useRef<number>(
+    Math.max(MIN_TELEMETRY_SAMPLE_INTERVAL_MS, Math.trunc(telemetrySampleIntervalMs)),
+  );
+  sampleIntervalMsRef.current = Math.max(
+    MIN_TELEMETRY_SAMPLE_INTERVAL_MS,
+    Math.trunc(telemetrySampleIntervalMs),
+  );
+  const maxSamplesRef = useRef<number>(
+    Math.max(1, Math.min(MAX_TELEMETRY_BUFFER_CAPACITY, Math.trunc(maxTelemetrySamples))),
+  );
+  maxSamplesRef.current = Math.max(
+    1,
+    Math.min(MAX_TELEMETRY_BUFFER_CAPACITY, Math.trunc(maxTelemetrySamples)),
+  );
+
+  const clearTelemetrySamples = useCallback(() => {
+    sampleBufferRef.current = [];
+    lastBufferedSampleAtRef.current = 0;
+  }, []);
+
+  const getTelemetrySamples = useCallback((): GestureObservationSample[] => {
+    return sampleBufferRef.current.slice();
+  }, []);
+
+  const consumeTelemetrySamples = useCallback((): GestureObservationSample[] => {
+    const exported = sampleBufferRef.current;
+    sampleBufferRef.current = [];
+    lastBufferedSampleAtRef.current = 0;
+    return exported;
+  }, []);
+
   const stopInferenceLoop = useCallback(() => {
     if (rafIdRef.current !== null) {
       cancelAnimationFrame(rafIdRef.current);
@@ -118,6 +164,7 @@ export function useGestureRecognition({
 
   const resetSessionMetrics = useCallback(() => {
     metricsRef.current = createEmptyMetrics();
+    clearTelemetrySamples();
     setTelemetry((prev) => ({
       ...prev,
       inferenceActive: false,
@@ -130,7 +177,7 @@ export function useGestureRecognition({
       movementLevel: 'not_measured',
       interruptionCount: 0,
     }));
-  }, []);
+  }, [clearTelemetrySamples]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -138,8 +185,9 @@ export function useGestureRecognition({
       isMountedRef.current = false;
       runIdRef.current += 1;
       disposeRecognizer();
+      clearTelemetrySamples();
     };
-  }, [disposeRecognizer]);
+  }, [disposeRecognizer, clearTelemetrySamples]);
 
   // Initialize model & run real inference loop only when camera is active AND user enabled gesture monitoring
   useEffect(() => {
@@ -273,6 +321,7 @@ export function useGestureRecognition({
               }
 
               // Update visibility & interruption metrics
+              let frameMovementDetected = false;
               if (handsCount > 0) {
                 m.framesWithHands += 1;
                 m.peakHandsCount = Math.max(m.peakHandsCount, handsCount);
@@ -293,8 +342,12 @@ export function useGestureRecognition({
                         center.x - m.prevCenter.x,
                         center.y - m.prevCenter.y
                       );
-                      m.movementSpeedSum += dist / dtSec;
+                      const speed = dist / dtSec;
+                      m.movementSpeedSum += speed;
                       m.movementSamples += 1;
+                      if (speed >= MOVEMENT_DETECTION_SPEED_THRESHOLD) {
+                        frameMovementDetected = true;
+                      }
                     }
                   }
                   m.prevCenter = center;
@@ -324,6 +377,26 @@ export function useGestureRecognition({
                 m.framesProcessed > 0
                   ? Math.round((m.framesWithHands / m.framesProcessed) * 100)
                   : 0;
+
+              // Record bounded timestamped sample only when sample collection is explicitly enabled
+              if (
+                collectSamplesRef.current &&
+                sampleBufferRef.current.length < maxSamplesRef.current &&
+                (lastBufferedSampleAtRef.current === 0 ||
+                  now - lastBufferedSampleAtRef.current >= sampleIntervalMsRef.current)
+              ) {
+                lastBufferedSampleAtRef.current = now;
+                const clampedHandsCount = Math.min(2, Math.max(0, Math.trunc(handsCount)));
+                sampleBufferRef.current.push({
+                  timestamp_ms: Math.max(0, Math.trunc(monotonicMs)),
+                  visible_hands_count: clampedHandsCount,
+                  recognized_gesture: confidentHand ? confidentHand.gesture : null,
+                  confidence: confidentHand
+                    ? Number(Math.min(1, Math.max(0, confidentHand.confidence)).toFixed(4))
+                    : null,
+                  movement_detected: frameMovementDetected,
+                });
+              }
 
               setTelemetry({
                 engineStatus: 'active',
@@ -459,6 +532,9 @@ export function useGestureRecognition({
     error,
     telemetry,
     getSummary,
+    getTelemetrySamples,
+    consumeTelemetrySamples,
+    clearTelemetrySamples,
     resetSessionMetrics,
     disposeRecognizer,
   };

@@ -8,7 +8,7 @@ export interface PageContainerProps {
 
 export function PageContainer({ children, className = '' }: PageContainerProps) {
   return (
-    <main id="main-content" className={`relative z-10 flex-1 py-6 sm:py-8 ${className}`}>
+    <main id="main-content" className={`relative z-10 flex-1 py-6 sm:py-10 bg-canvas ${className}`}>
       <Container>{children}</Container>
     </main>
   );

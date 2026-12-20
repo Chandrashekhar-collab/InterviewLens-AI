@@ -22,7 +22,7 @@ export function LoadingSpinner({
     <div
       role="status"
       aria-live="polite"
-      className={`inline-flex items-center justify-center gap-2 text-brand-400 ${className}`}
+      className={`inline-flex items-center justify-center gap-2 text-accent ${className}`}
       {...props}
     >
       <Loader2 className={`${sizes[size]} animate-spin text-current`} aria-hidden="true" />
@@ -48,7 +48,7 @@ export function Skeleton({
 
   return (
     <div
-      className={`animate-pulse bg-slate-800/70 ${variants[variant]} ${className}`}
+      className={`animate-pulse bg-line ${variants[variant]} ${className}`}
       aria-hidden="true"
       {...props}
     />

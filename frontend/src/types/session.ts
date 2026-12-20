@@ -1,5 +1,15 @@
 import { GestureSessionSummary } from './gesture';
 import { HeadOrientationSessionSummary } from './headOrientation';
+import type {
+  AnswerEvaluationResponse,
+  InterviewDifficultyLevel,
+  InterviewExperienceLevel,
+  InterviewPerformanceReportResponse,
+  InterviewType,
+  PresentationReportResponse,
+  SessionUuid,
+  SpeechReportResponse,
+} from './api';
 
 export type InterviewCategory =
   | 'software_engineering'
@@ -25,6 +35,12 @@ export interface InterviewConfig {
   questionCount: number;
   candidateName: string;
   prepNotes?: string;
+  title?: string;
+  targetRole?: string;
+  interviewType?: InterviewType;
+  difficultyLevel?: InterviewDifficultyLevel;
+  experienceLevel?: InterviewExperienceLevel;
+  liveMode?: boolean;
 }
 
 export interface QuestionAnswer {
@@ -34,6 +50,11 @@ export interface QuestionAnswer {
   timeSpentSeconds: number;
   inputMethod: 'manual' | 'speech';
   wordCount: number;
+  wordCountSource?: 'typed' | 'audio' | 'none';
+  evaluation?: AnswerEvaluationResponse;
+  speechReport?: SpeechReportResponse;
+  category?: string;
+  difficulty?: string;
 }
 
 export interface InterviewSessionSummary {
@@ -47,10 +68,17 @@ export interface InterviewSessionSummary {
   gestureSummary?: GestureSessionSummary;
   headOrientationSummary?: HeadOrientationSessionSummary;
   completedAt: string;
+  liveMode?: boolean;
+  interviewId?: SessionUuid;
+  backendReport?: InterviewPerformanceReportResponse;
+  backendSyncWarnings?: string[];
 }
 
 export interface PresentationConfig {
   title: string;
+  topic?: string;
+  targetAudience?: string;
+  liveMode?: boolean;
   targetDurationMinutes: number;
   slides: {
     slideNumber: number;
@@ -69,4 +97,8 @@ export interface PresentationSessionSummary {
   gestureSummary?: GestureSessionSummary;
   headOrientationSummary?: HeadOrientationSessionSummary;
   completedAt: string;
+  liveMode?: boolean;
+  presentationId?: SessionUuid;
+  backendReport?: PresentationReportResponse;
+  backendSyncWarnings?: string[];
 }

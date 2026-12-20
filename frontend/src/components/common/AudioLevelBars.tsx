@@ -23,17 +23,17 @@ export function AudioLevelBars({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label="Microphone input volume level"
-      className={`flex items-end gap-1 h-7 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800/90 ${className}`}
+      className={`flex items-end gap-1 h-7 px-2 py-1.5 rounded-lg bg-surface-subtle border border-line ${className}`}
     >
       {Array.from({ length: barCount }, (_, idx) => {
         const threshold = ((idx + 1) / barCount) * 100;
         const isActive = clamped >= threshold - 4 && clamped > 0;
 
-        let activeColor = 'bg-emerald-400';
+        let activeColor = 'bg-accent';
         if (threshold > 80) {
-          activeColor = 'bg-rose-400';
+          activeColor = 'bg-[#DC2626]';
         } else if (threshold > 55) {
-          activeColor = 'bg-amber-400';
+          activeColor = 'bg-[#D97706]';
         }
 
         const heightPercent = isActive
@@ -44,7 +44,7 @@ export function AudioLevelBars({
           <div
             key={idx}
             className={`flex-1 rounded-sm transition-[height,background-color] duration-75 ${
-              isActive ? activeColor : 'bg-slate-800'
+              isActive ? activeColor : 'bg-line'
             }`}
             style={{ height: `${heightPercent}%` }}
           />

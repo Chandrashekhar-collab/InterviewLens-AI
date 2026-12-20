@@ -36,7 +36,7 @@ export function Tooltip({
         <div
           id={tooltipId}
           role="tooltip"
-          className={`absolute z-40 w-max max-w-[230px] sm:max-w-xs whitespace-normal text-center leading-snug px-2.5 py-1.5 text-[11px] font-medium text-slate-100 bg-slate-800 border border-slate-700/90 rounded-lg shadow-xl pointer-events-none animate-fade-in ${positions[position]}`}
+          className={`absolute z-40 w-max max-w-[230px] sm:max-w-xs whitespace-normal text-center leading-snug px-2.5 py-1.5 text-[11px] font-medium text-white bg-ink border border-ink-hover rounded-lg shadow-lg pointer-events-none animate-fade-in ${positions[position]}`}
         >
           {content}
         </div>

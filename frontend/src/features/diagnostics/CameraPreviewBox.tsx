@@ -43,18 +43,18 @@ export function CameraPreviewBox({
   };
 
   return (
-    <div className="rounded-xl bg-slate-900/95 border border-slate-800 shadow-surface-highlight p-5 flex flex-col justify-between transition-colors duration-200">
+    <div className="rounded-xl bg-canvas border border-line shadow-card p-5 flex flex-col justify-between transition-colors duration-200">
       <div>
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <Camera className="w-4 h-4 text-brand-400" />
-            <h3 className="text-sm font-semibold text-slate-100">Camera Diagnostics</h3>
+            <Camera className="w-4 h-4 text-accent" />
+            <h3 className="text-sm font-semibold text-ink">Camera Diagnostics</h3>
           </div>
           {statusBadges[status]}
         </div>
 
         {/* Viewfinder Window */}
-        <div className="relative aspect-video w-full rounded-lg bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center mb-3">
+        <div className="relative aspect-video w-full rounded-lg bg-ink border border-line overflow-hidden flex items-center justify-center mb-3">
           {status === 'active' && stream ? (
             <video
               ref={videoRef}
@@ -65,10 +65,10 @@ export function CameraPreviewBox({
               aria-label="Local webcam live diagnostic preview"
             />
           ) : (
-            <div className="flex flex-col items-center justify-center p-6 text-center text-slate-500">
+            <div className="flex flex-col items-center justify-center p-6 text-center text-white/60">
               <CameraOff className="w-10 h-10 mb-2 stroke-[1.5]" aria-hidden="true" />
-              <p className="text-xs font-medium text-slate-400">Camera preview inactive</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-xs font-medium text-white/90">Camera preview inactive</p>
+              <p className="text-[11px] text-white/65 mt-0.5">
                 Click "Start Camera Test" to verify your webcam feed
               </p>
             </div>
@@ -76,14 +76,14 @@ export function CameraPreviewBox({
 
           {/* Active Feed Badges Overlay */}
           {status === 'active' && resolution && (
-            <div className="absolute bottom-2 left-2 flex items-center gap-1.5 bg-slate-950/80 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] text-slate-300 border border-slate-800">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="absolute bottom-2 left-2 flex items-center gap-1.5 bg-ink/80 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] text-white border border-white/15">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
               <span>{resolution.width}×{resolution.height}</span>
             </div>
           )}
 
-          <div className="absolute top-2 right-2 flex items-center gap-1 bg-slate-950/80 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] text-slate-400 border border-slate-800">
-            <ShieldCheck className="w-3 h-3 text-emerald-400" />
+          <div className="absolute top-2 right-2 flex items-center gap-1 bg-ink/80 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] text-white/85 border border-white/15">
+            <ShieldCheck className="w-3 h-3 text-accent" />
             <span>Local Mirror (No Recording)</span>
           </div>
         </div>
@@ -91,15 +91,15 @@ export function CameraPreviewBox({
         {/* Error Notification */}
         {error && (
           <Alert variant="error" title={error.message} className="mb-3">
-            <p className="text-[11px] text-slate-300 mt-0.5">
-              <span className="font-semibold text-rose-300">Action:</span> {error.recoveryAction}
+            <p className="text-[11px] text-ink/85 mt-0.5">
+              <span className="font-semibold text-[#B91C1C]">Action:</span> {error.recoveryAction}
             </p>
           </Alert>
         )}
       </div>
 
       {/* Control Actions */}
-      <div className="flex items-center gap-2 pt-2 border-t border-slate-800/60">
+      <div className="flex items-center gap-2 pt-2 border-t border-line">
         {status === 'active' ? (
           <Button
             variant="danger"

@@ -39,10 +39,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="block text-xs font-medium text-slate-300 mb-1.5"
+            className="block text-xs font-medium text-ink mb-1.5"
           >
             {label}
-            {required && <span className="text-rose-400 ml-1" aria-hidden="true">*</span>}
+            {required && <span className="text-[#DC2626] ml-1" aria-hidden="true">*</span>}
           </label>
         )}
         <div className="relative">
@@ -52,10 +52,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             disabled={disabled}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
-            className={`w-full appearance-none rounded-lg bg-slate-950/80 border text-slate-100 text-sm py-2 pl-3 pr-9 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`w-full appearance-none rounded-lg bg-canvas border text-ink text-sm py-2 pl-3 pr-9 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:bg-surface-subtle disabled:opacity-60 disabled:cursor-not-allowed ${
               error
-                ? 'border-rose-500/80 focus-visible:ring-rose-400'
-                : 'border-slate-800 hover:border-slate-700 focus:border-brand-500'
+                ? 'border-[#DC2626] focus-visible:ring-[#DC2626]'
+                : 'border-line-strong hover:border-[#9CA3AF] focus:border-ink'
             } ${className}`}
             {...props}
           >
@@ -64,25 +64,25 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                 key={opt.value}
                 value={opt.value}
                 disabled={opt.disabled}
-                className="bg-slate-900 text-slate-100"
+                className="bg-canvas text-ink"
               >
                 {opt.label}
               </option>
             ))}
           </select>
           <div
-            className="absolute inset-y-0 right-0 flex items-center px-2.5 pointer-events-none text-slate-400"
+            className="absolute inset-y-0 right-0 flex items-center px-2.5 pointer-events-none text-ink-secondary"
             aria-hidden="true"
           >
             <ChevronDown className="w-4 h-4" />
           </div>
         </div>
         {error ? (
-          <p id={errorId} className="text-xs text-rose-400 mt-1 font-medium" role="alert">
+          <p id={errorId} className="text-xs text-[#B91C1C] mt-1 font-medium" role="alert">
             {error}
           </p>
         ) : helperText ? (
-          <p id={helperId} className="text-xs text-slate-400 mt-1">
+          <p id={helperId} className="text-xs text-ink-secondary mt-1">
             {helperText}
           </p>
         ) : null}

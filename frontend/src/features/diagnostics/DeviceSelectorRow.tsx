@@ -34,11 +34,11 @@ export function DeviceSelectorRow({
       : [{ value: '', label: 'No microphone detected / Permission needed' }];
 
   return (
-    <div className="rounded-xl bg-slate-900/95 border border-slate-800 shadow-surface-highlight p-5 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800/60">
+    <div className="rounded-xl bg-canvas border border-line shadow-card p-5 space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-line">
         <div>
-          <h3 className="text-sm font-semibold text-slate-100">Hardware Input Routing</h3>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h3 className="text-sm font-semibold text-ink">Hardware Input Routing</h3>
+          <p className="text-xs text-ink-secondary mt-0.5">
             Select the physical devices to route to diagnostic tests
           </p>
         </div>
@@ -57,8 +57,8 @@ export function DeviceSelectorRow({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <div className="flex items-center gap-1.5 mb-1.5">
-            <Video className="w-3.5 h-3.5 text-brand-400" />
-            <span className="text-xs font-medium text-slate-300">Selected Video Device</span>
+            <Video className="w-3.5 h-3.5 text-accent" />
+            <span className="text-xs font-medium text-ink">Selected Video Device</span>
           </div>
           <Select
             options={cameraOptions}
@@ -71,8 +71,8 @@ export function DeviceSelectorRow({
 
         <div>
           <div className="flex items-center gap-1.5 mb-1.5">
-            <Mic className="w-3.5 h-3.5 text-violet-400" />
-            <span className="text-xs font-medium text-slate-300">Selected Audio Device</span>
+            <Mic className="w-3.5 h-3.5 text-ink" />
+            <span className="text-xs font-medium text-ink">Selected Audio Device</span>
           </div>
           <Select
             options={micOptions}

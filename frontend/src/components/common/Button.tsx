@@ -26,19 +26,19 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-medium transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-50 disabled:pointer-events-none select-none rounded-lg';
+      'inline-flex items-center justify-center font-medium transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:opacity-50 disabled:pointer-events-none select-none rounded-lg';
 
     const variants = {
       primary:
-        'bg-brand-600 text-white hover:bg-brand-500 active:bg-brand-700 shadow-sm shadow-brand-950/60 border border-brand-500/30',
+        'bg-ink text-white hover:bg-ink-hover active:bg-black shadow-card border border-ink',
       secondary:
-        'bg-slate-800 text-slate-100 hover:bg-slate-700/90 active:bg-slate-850 border border-slate-700/70',
+        'bg-surface-subtle text-ink hover:bg-[#EBEDEF] active:bg-line border border-line',
       outline:
-        'border border-slate-700/90 text-slate-200 hover:bg-slate-800/80 hover:border-slate-600 hover:text-white active:bg-slate-800',
+        'bg-canvas border border-line-strong text-ink hover:bg-surface-subtle hover:border-[#9CA3AF] active:bg-[#EBEDEF]',
       ghost:
-        'text-slate-300 hover:bg-slate-800/70 hover:text-white active:bg-slate-800',
+        'text-ink-secondary hover:bg-surface-subtle hover:text-ink active:bg-[#EBEDEF]',
       danger:
-        'bg-rose-600 text-white hover:bg-rose-500 active:bg-rose-700 shadow-sm shadow-rose-950/50 border border-rose-500/30',
+        'bg-[#DC2626] text-white hover:bg-[#B91C1C] active:bg-[#991B1B] shadow-card border border-[#DC2626]',
     };
 
     const sizes = {

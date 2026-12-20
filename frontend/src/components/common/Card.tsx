@@ -10,12 +10,12 @@ export function Card({
   className = '',
   ...props
 }: CardProps) {
-  const baseStyles = 'rounded-xl bg-surface-card border shadow-surface-highlight transition-all duration-200';
+  const baseStyles = 'rounded-xl bg-surface-card border transition-all duration-200';
   const variants = {
-    default: 'border-white/[0.07] shadow-md',
+    default: 'border-line shadow-card',
     interactive:
-      'border-white/[0.07] hover:border-white/[0.15] hover:bg-surface-elevated hover:-translate-y-0.5 cursor-pointer shadow-md hover:shadow-card-lift',
-    outline: 'border-white/[0.06] bg-transparent shadow-none',
+      'border-line shadow-card hover:border-line-strong hover:-translate-y-0.5 cursor-pointer hover:shadow-card-hover',
+    outline: 'border-line bg-transparent shadow-none',
   };
 
   return (
@@ -31,7 +31,7 @@ export function CardHeader({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`p-5 pb-3 border-b border-slate-800/60 ${className}`} {...props}>
+    <div className={`p-5 pb-3 border-b border-line ${className}`} {...props}>
       {children}
     </div>
   );
@@ -44,7 +44,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={`text-base font-semibold text-slate-100 tracking-tight ${className}`}
+      className={`text-base font-semibold text-ink tracking-tight ${className}`}
       {...props}
     >
       {children}
@@ -58,7 +58,7 @@ export function CardDescription({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={`text-xs text-slate-400 mt-1 leading-relaxed ${className}`} {...props}>
+    <p className={`text-xs text-ink-secondary mt-1 leading-relaxed ${className}`} {...props}>
       {children}
     </p>
   );
@@ -83,7 +83,7 @@ export function CardFooter({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`p-5 pt-3 border-t border-slate-800/60 flex items-center justify-between ${className}`}
+      className={`p-5 pt-3 border-t border-line flex items-center justify-between ${className}`}
       {...props}
     >
       {children}

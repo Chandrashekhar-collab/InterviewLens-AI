@@ -19,26 +19,26 @@ export function Badge({
 
   const variants = {
     default:
-      'bg-brand-950/75 text-brand-300 border border-brand-800/60',
+      'bg-surface-subtle text-ink border border-line',
     neutral:
-      'bg-slate-800/80 text-slate-300 border border-slate-700/60',
+      'bg-surface-subtle text-ink-secondary border border-line',
     success:
-      'bg-emerald-950/75 text-emerald-300 border border-emerald-800/60',
+      'bg-accent-tint text-accent-dark border border-accent-border',
     warning:
-      'bg-amber-950/75 text-amber-300 border border-amber-800/60',
+      'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]',
     error:
-      'bg-rose-950/75 text-rose-300 border border-rose-800/60',
+      'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]',
     info:
-      'bg-sky-950/75 text-sky-300 border border-sky-800/60',
+      'bg-surface-subtle text-ink border border-line-strong',
   };
 
   const dotColors = {
-    default: 'bg-brand-400',
-    neutral: 'bg-slate-400',
-    success: 'bg-emerald-400',
-    warning: 'bg-amber-400',
-    error: 'bg-rose-400',
-    info: 'bg-sky-400',
+    default: 'bg-ink',
+    neutral: 'bg-ink-secondary',
+    success: 'bg-accent',
+    warning: 'bg-[#D97706]',
+    error: 'bg-[#DC2626]',
+    info: 'bg-ink',
   };
 
   const sizes = {

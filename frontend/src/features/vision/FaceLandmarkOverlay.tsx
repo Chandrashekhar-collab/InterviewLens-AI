@@ -71,7 +71,7 @@ export function FaceLandmarkOverlay({
 
     // Subtle face oval contour
     ctx.lineWidth = 1.2;
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
     ctx.beginPath();
     guidePoints.ovalPoints.forEach((pt, idx) => {
       const p = toPx(pt);
@@ -86,7 +86,7 @@ export function FaceLandmarkOverlay({
       const p = toPx(eye);
       ctx.beginPath();
       ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.7)';
+      ctx.fillStyle = 'rgba(22, 163, 74, 0.85)';
       ctx.fill();
     }
 
@@ -95,7 +95,7 @@ export function FaceLandmarkOverlay({
       const p = toPx(guidePoints.noseTip);
       ctx.beginPath();
       ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(129, 140, 248, 0.85)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
       ctx.fill();
     }
 
@@ -104,7 +104,7 @@ export function FaceLandmarkOverlay({
       const p = toPx(guidePoints.chinPoint);
       ctx.beginPath();
       ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+      ctx.fillStyle = 'rgba(209, 213, 219, 0.75)';
       ctx.fill();
     }
   }, [guidePoints, active, videoRef]);

@@ -131,14 +131,14 @@ export function HardwareDiagnosticsCard() {
 
   const readinessBanners = {
     not_started: (
-      <div className="p-4 rounded-xl bg-slate-900/95 border border-slate-800 shadow-surface-highlight flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
+      <div className="p-4 rounded-xl bg-surface-subtle border border-line shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
         <div className="flex items-start sm:items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-canvas border border-line flex items-center justify-center text-ink shrink-0">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-semibold text-slate-100">Diagnostics Standby</h4>
-            <p className="text-[11px] text-slate-400">
+            <h4 className="text-xs font-semibold text-ink">Diagnostics Standby</h4>
+            <p className="text-[11px] text-ink-secondary">
               Hardware tests must be explicitly started by you. No devices will activate automatically.
             </p>
           </div>
@@ -155,14 +155,14 @@ export function HardwareDiagnosticsCard() {
       </div>
     ),
     in_progress: (
-      <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
+      <div className="p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
         <div className="flex items-start sm:items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-amber-900/50 flex items-center justify-center text-amber-400 shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-canvas border border-[#FDE68A] flex items-center justify-center text-[#D97706] shrink-0">
             <AlertTriangle className="w-5 h-5 animate-pulse" />
           </div>
           <div>
-            <h4 className="text-xs font-semibold text-amber-200">Hardware Acquisition In Progress</h4>
-            <p className="text-[11px] text-amber-300/80">
+            <h4 className="text-xs font-semibold text-ink">Hardware Acquisition In Progress</h4>
+            <p className="text-[11px] text-[#92400E]">
               Please respond to any browser permission prompts to allow device testing.
             </p>
           </div>
@@ -170,14 +170,14 @@ export function HardwareDiagnosticsCard() {
       </div>
     ),
     partial: (
-      <div className="p-4 rounded-xl bg-sky-950/40 border border-sky-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
+      <div className="p-4 rounded-xl bg-canvas border border-line-strong shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
         <div className="flex items-start sm:items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-sky-900/50 flex items-center justify-center text-sky-400 shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-center text-[#D97706] shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-semibold text-sky-200">Partial Readiness Verified</h4>
-            <p className="text-[11px] text-sky-300/80">
+            <h4 className="text-xs font-semibold text-ink">Partial Readiness Verified</h4>
+            <p className="text-[11px] text-ink-secondary">
               One device is verified. Start both camera and microphone tests for full studio readiness.
             </p>
           </div>
@@ -194,14 +194,14 @@ export function HardwareDiagnosticsCard() {
       </div>
     ),
     ready: (
-      <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
+      <div className="p-4 rounded-xl bg-accent-tint border border-accent-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
         <div className="flex items-start sm:items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-emerald-900/50 flex items-center justify-center text-emerald-400 shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-canvas border border-accent-border flex items-center justify-center text-accent shrink-0">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-semibold text-emerald-200">All Hardware Systems Verified Ready</h4>
-            <p className="text-[11px] text-emerald-300/80">
+            <h4 className="text-xs font-semibold text-ink">All Hardware Systems Verified Ready</h4>
+            <p className="text-[11px] text-accent-dark">
               Camera preview and microphone level meter verified functional without errors.
             </p>
           </div>
@@ -218,14 +218,14 @@ export function HardwareDiagnosticsCard() {
       </div>
     ),
     blocked: (
-      <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
+      <div className="p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
         <div className="flex items-start sm:items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-rose-900/50 flex items-center justify-center text-rose-400 shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-canvas border border-[#FECACA] flex items-center justify-center text-[#DC2626] shrink-0">
             <XCircle className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-semibold text-rose-200">Hardware Access Blocked</h4>
-            <p className="text-[11px] text-rose-300/80">
+            <h4 className="text-xs font-semibold text-ink">Hardware Access Blocked</h4>
+            <p className="text-[11px] text-[#991B1B]">
               Browser permissions were denied or hardware is in use by another application.
             </p>
           </div>

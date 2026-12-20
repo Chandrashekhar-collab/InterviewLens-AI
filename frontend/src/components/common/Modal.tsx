@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { Button } from './Button';
 
@@ -23,10 +24,12 @@ export function Modal({
 }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const titleId = React.useId();
   const descId = React.useId();
 
-  // Escape key handler, focus trap & focus restoration
+  // Escape key handler, focus trap & focus restoration (depends strictly on isOpen)
   useEffect(() => {
     if (!isOpen) return;
 
@@ -35,7 +38,7 @@ export function Modal({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -58,27 +61,32 @@ export function Modal({
 
     document.addEventListener('keydown', handleKeyDown);
 
-    // Focus first focusable item inside modal
+    // Focus first focusable item inside modal without triggering page scroll
     const timer = setTimeout(() => {
       const firstFocusable = modalRef.current?.querySelector<HTMLElement>(
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
       );
-      firstFocusable?.focus();
+      firstFocusable?.focus({ preventScroll: true });
     }, 50);
 
     // Prevent body scrolling while modal is open
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
       clearTimeout(timer);
-      // Restore focus to trigger element
-      if (triggerRef.current && typeof triggerRef.current.focus === 'function') {
-        triggerRef.current.focus();
+      // Restore focus to trigger element without jumping scroll position
+      if (
+        triggerRef.current &&
+        triggerRef.current.isConnected &&
+        typeof triggerRef.current.focus === 'function'
+      ) {
+        triggerRef.current.focus({ preventScroll: true });
       }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -89,11 +97,11 @@ export function Modal({
     xl: 'max-w-xl',
   };
 
-  return (
+  const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-[2px] animate-fade-in"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) onCloseRef.current();
       }}
       role="presentation"
     >
@@ -103,15 +111,15 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
-        className={`w-full ${sizeClasses[size]} max-h-[90vh] rounded-xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden flex flex-col animate-modal-in`}
+        className={`w-full ${sizeClasses[size]} max-h-[90vh] rounded-xl bg-canvas border border-line shadow-xl overflow-hidden flex flex-col animate-modal-in`}
       >
-        <div className="flex items-start justify-between gap-3 p-5 border-b border-slate-800/70">
+        <div className="flex items-start justify-between gap-3 p-5 border-b border-line">
           <div>
-            <h2 id={titleId} className="text-base font-semibold text-slate-100">
+            <h2 id={titleId} className="text-base font-semibold text-ink">
               {title}
             </h2>
             {description && (
-              <p id={descId} className="text-xs text-slate-400 mt-1 leading-relaxed">
+              <p id={descId} className="text-xs text-ink-secondary mt-1 leading-relaxed">
                 {description}
               </p>
             )}
@@ -119,24 +127,30 @@ export function Modal({
           <Button
             variant="ghost"
             size="sm"
-            onClick={onClose}
+            onClick={() => onCloseRef.current()}
             aria-label="Close modal"
-            className="text-slate-400 hover:text-slate-100 p-1.5 shrink-0"
+            className="text-ink-secondary hover:text-ink p-1.5 shrink-0"
           >
             <X className="w-4 h-4" />
           </Button>
         </div>
 
-        <div className="p-5 overflow-y-auto flex-1 text-sm text-slate-300">
+        <div className="p-5 overflow-y-auto flex-1 text-sm text-ink">
           {children}
         </div>
 
         {footer && (
-          <div className="p-4 bg-slate-950/60 border-t border-slate-800/70 flex flex-wrap items-center justify-end gap-2">
+          <div className="p-4 bg-surface-subtle border-t border-line flex flex-wrap items-center justify-end gap-2">
             {footer}
           </div>
         )}
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') {
+    return modalContent;
+  }
+
+  return createPortal(modalContent, document.body);
 }

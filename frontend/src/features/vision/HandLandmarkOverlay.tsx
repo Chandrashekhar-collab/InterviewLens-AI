@@ -72,7 +72,7 @@ export function HandLandmarkOverlay({
 
       // Skeleton connections
       ctx.lineWidth = 1.6;
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
       ctx.beginPath();
       for (const [startIdx, endIdx] of HAND_LANDMARK_CONNECTIONS) {
         const a = pts[startIdx];
@@ -91,7 +91,7 @@ export function HandLandmarkOverlay({
 
         ctx.beginPath();
         ctx.arc(px, py, isTip ? 3.2 : 2.1, 0, Math.PI * 2);
-        ctx.fillStyle = isTip ? 'rgba(167, 139, 250, 0.95)' : 'rgba(99, 102, 241, 0.9)';
+        ctx.fillStyle = isTip ? 'rgba(22, 163, 74, 0.98)' : 'rgba(22, 163, 74, 0.88)';
         ctx.fill();
 
         if (isTip) {
