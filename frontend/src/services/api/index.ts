@@ -51,6 +51,18 @@ export {
   getPresentationReport,
 } from './presentationApi';
 export {
+  ALLOWED_DECK_EXTENSIONS,
+  DECK_MAX_FILE_SIZE_BYTES,
+  DECK_MAX_SLIDES,
+  deleteDeck,
+  fetchDeckSlideImageBlob,
+  getDeck,
+  isDeckEndpointUnavailableError,
+  listDecks,
+  uploadDeck,
+  validateDeckFileSelection,
+} from './deckApi';
+export {
   submitInterviewHeadOrientation,
   submitInterviewGestures,
   submitPresentationHeadOrientation,

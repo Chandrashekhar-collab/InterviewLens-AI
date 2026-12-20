@@ -2,11 +2,13 @@ import { GestureSessionSummary } from './gesture';
 import { HeadOrientationSessionSummary } from './headOrientation';
 import type {
   AnswerEvaluationResponse,
+  DeckRenderMode,
   InterviewDifficultyLevel,
   InterviewExperienceLevel,
   InterviewPerformanceReportResponse,
   InterviewType,
   PresentationReportResponse,
+  PresentationSourceType,
   SessionUuid,
   SpeechReportResponse,
 } from './api';
@@ -74,17 +76,25 @@ export interface InterviewSessionSummary {
   backendSyncWarnings?: string[];
 }
 
+export interface PresentationSlideConfig {
+  slideNumber: number;
+  title: string;
+  notes: string;
+  extractedText?: string;
+  hasRenderedImage?: boolean;
+  localPreviewUrl?: string;
+}
+
 export interface PresentationConfig {
   title: string;
   topic?: string;
   targetAudience?: string;
   liveMode?: boolean;
+  deckId?: string;
+  deckSource?: PresentationSourceType;
+  renderMode?: DeckRenderMode;
   targetDurationMinutes: number;
-  slides: {
-    slideNumber: number;
-    title: string;
-    notes: string;
-  }[];
+  slides: PresentationSlideConfig[];
 }
 
 export interface PresentationSessionSummary {
@@ -99,6 +109,8 @@ export interface PresentationSessionSummary {
   completedAt: string;
   liveMode?: boolean;
   presentationId?: SessionUuid;
+  deckId?: string;
+  deckSource?: PresentationSourceType;
   backendReport?: PresentationReportResponse;
   backendSyncWarnings?: string[];
 }

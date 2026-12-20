@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Video,
   Presentation,
+  Layers,
   BarChart3,
   Settings,
   Stethoscope,
@@ -40,6 +41,7 @@ export function AppHeader() {
     { label: 'Dashboard', path: '/', icon: LayoutDashboard },
     { label: 'Interview', path: '/interview', icon: Video },
     { label: 'Presentation', path: '/presentation', icon: Presentation },
+    { label: 'Decks', path: '/decks', icon: Layers },
     { label: 'Reports', path: '/reports', icon: BarChart3 },
     { label: 'Settings', path: '/settings', icon: Settings },
   ];

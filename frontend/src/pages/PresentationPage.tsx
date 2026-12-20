@@ -39,6 +39,9 @@ export function PresentationPage() {
         target_audience: newConfig.targetAudience || 'technical_panel',
         target_duration_seconds: newConfig.targetDurationMinutes * 60,
         slide_outline: newConfig.slides.map((s) => s.title),
+        ...(newConfig.deckSource === 'uploaded_deck' && newConfig.deckId
+          ? { deck_id: newConfig.deckId }
+          : {}),
       });
 
       await startPresentation(created.id);

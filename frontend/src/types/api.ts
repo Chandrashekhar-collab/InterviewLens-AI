@@ -385,6 +385,8 @@ export interface PresentationCreateRequest {
   target_audience?: string;
   target_duration_seconds?: number;
   slide_outline: string[];
+  /** Optional Phase 2 proposed link to an uploaded PPTX/PDF deck (`[STATUS: PROPOSED]`). */
+  deck_id?: SessionUuid;
 }
 
 export interface SlideProgressRequest {
@@ -410,6 +412,8 @@ export interface PresentationCompleteRequest {
   audio_recording_id?: SessionUuid | null;
 }
 
+export type PresentationSourceType = 'manual_outline' | 'uploaded_deck';
+
 export interface PresentationResponse {
   id: SessionUuid;
   user_id: SessionUuid;
@@ -425,7 +429,53 @@ export interface PresentationResponse {
   completed_at: string | null;
   actual_duration_seconds: number | null;
   audio_recording_id: SessionUuid | null;
+  deck_id?: SessionUuid | null;
+  presentation_source?: PresentationSourceType | (string & {});
   created_at: string;
+}
+
+/** Phase 2 proposed contracts for personal PPTX/PDF presentation decks (`docs/api-contract.md` §5). */
+export type DeckFileFormat = 'pptx' | 'pdf';
+
+export type DeckRenderMode = 'rendered_images' | 'structured_cards';
+
+export type DeckProcessingStatus = 'pending' | 'processing' | 'ready' | 'failed';
+
+export interface PptSlideItem {
+  slide_index: number;
+  title: string;
+  extracted_text: string;
+  speaker_notes: string | null;
+  has_rendered_image: boolean;
+  has_thumbnail: boolean;
+  image_width?: number | null;
+  image_height?: number | null;
+  /** Frontend-only mock preview artwork URI; absent for backend-served Blob images. */
+  local_preview_url?: string;
+}
+
+export interface PptDeckResponse {
+  id: SessionUuid;
+  user_id: SessionUuid;
+  title: string;
+  original_filename: string;
+  file_format: DeckFileFormat | (string & {});
+  file_size_bytes: number;
+  slide_count: number;
+  render_mode: DeckRenderMode | (string & {});
+  processing_status: DeckProcessingStatus | (string & {});
+  error_message: string | null;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface PptDeckDetailResponse extends PptDeckResponse {
+  slides: PptSlideItem[];
+}
+
+export interface DeckDeleteResponse {
+  deleted: boolean;
+  deck_id: SessionUuid;
 }
 
 export interface PresentationReportResponse {

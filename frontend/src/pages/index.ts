@@ -7,6 +7,7 @@ export * from './SettingsPlaceholder';
 export * from './DiagnosticsPage';
 export * from './LiveInterviewPage';
 export * from './PresentationPage';
+export * from './DeckLibraryPage';
 export * from './LoginPage';
 export * from './RegisterPage';
 export * from './NotFoundPlaceholder';

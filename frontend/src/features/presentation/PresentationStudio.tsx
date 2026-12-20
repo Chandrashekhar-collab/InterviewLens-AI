@@ -3,13 +3,10 @@ import {
   Pause,
   Play,
   StopCircle,
-  ChevronLeft,
-  ChevronRight,
   Video,
   VideoOff,
   Mic,
   MicOff,
-  Presentation,
   CheckCircle2,
   AlertTriangle,
   RefreshCw,
@@ -18,14 +15,13 @@ import {
   Button,
   Card,
   CardHeader,
-  CardTitle,
   CardContent,
-  CardFooter,
   Badge,
   Modal,
   Alert,
   AudioLevelBars,
 } from '../../components/common';
+import { SlideCanvasViewer } from './SlideCanvasViewer';
 import {
   completePresentation,
   submitPresentationGestures,
@@ -243,8 +239,6 @@ export function PresentationStudio({
     }
   }, [camera.stream]);
 
-  const currentSlide = config.slides[currentSlideIndex] || config.slides[0];
-
   const handleNextSlide = () => {
     if (currentSlideIndex < config.slides.length - 1) {
       navigateToSlide(currentSlideIndex + 1);
@@ -367,6 +361,8 @@ export function PresentationStudio({
       completedAt: new Date().toISOString(),
       liveMode: isLiveMode,
       presentationId,
+      deckId: config.deckId,
+      deckSource: config.deckSource,
     };
 
     if (!isLiveMode || !presentationId) {
@@ -503,103 +499,23 @@ export function PresentationStudio({
 
       {/* Main Studio Dual-Panel Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Slide Notes & Talking Points (7 cols) */}
+        {/* Left Column: Interactive Slide Viewer / Presenter Outline (7 cols) */}
         <div className="lg:col-span-7 space-y-5">
-          <Card className="h-full flex flex-col justify-between">
-            <div>
-              <CardHeader className="pb-3 border-b border-line">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold tracking-wider uppercase text-accent-dark flex items-center gap-1.5">
-                    <Presentation className="w-3.5 h-3.5 text-accent" />
-                    Presenter Slide Outline
-                  </span>
-                  <span className="text-xs text-ink-secondary tabular-nums">
-                    Slide {currentSlideIndex + 1} of {config.slides.length}
-                  </span>
-                </div>
-                <CardTitle
-                  key={`title-${currentSlideIndex}`}
-                  className="text-lg text-ink mt-2 animate-slide-fade"
-                >
-                  {currentSlide.title}
-                </CardTitle>
-              </CardHeader>
-
-              <CardContent className="p-5 space-y-4">
-                <div className="space-y-1.5">
-                  <span className="text-[11px] font-semibold text-ink-secondary uppercase tracking-wider">
-                    Talking Points &amp; Notes
-                  </span>
-                  <div
-                    key={`notes-${currentSlideIndex}`}
-                    className="p-4 rounded-xl bg-surface-subtle border border-line text-sm text-ink leading-relaxed min-h-[220px] whitespace-pre-wrap animate-slide-fade"
-                  >
-                    {currentSlide.notes.trim() || (
-                      <span className="text-ink-secondary italic">
-                        No talking points or notes entered for this slide.
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Slide Quick Navigation Pill Selector */}
-                <div className="pt-2">
-                  <span className="text-[11px] font-semibold text-ink-secondary uppercase tracking-wider block mb-2">
-                    Slide Index
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {config.slides.map((_, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => navigateToSlide(idx)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                          idx === currentSlideIndex
-                            ? 'bg-ink text-white font-semibold shadow-card'
-                            : 'bg-surface-subtle text-ink border border-line hover:bg-[#EBEDEF]'
-                        }`}
-                      >
-                        Slide {idx + 1}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </CardContent>
-            </div>
-
-            <CardFooter className="py-3 px-5 flex items-center justify-between border-t border-line bg-surface-subtle/60">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handlePrevSlide}
-                disabled={currentSlideIndex === 0}
-                leftIcon={<ChevronLeft className="w-4 h-4" />}
-              >
-                Previous Slide
-              </Button>
-
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={
-                  currentSlideIndex === config.slides.length - 1
-                    ? () => setExitModalOpen(true)
-                    : handleNextSlide
-                }
-                rightIcon={
-                  currentSlideIndex === config.slides.length - 1 ? (
-                    <CheckCircle2 className="w-4 h-4" />
-                  ) : (
-                    <ChevronRight className="w-4 h-4" />
-                  )
-                }
-              >
-                {currentSlideIndex === config.slides.length - 1
-                  ? 'Complete Rehearsal'
-                  : 'Next Slide'}
-              </Button>
-            </CardFooter>
-          </Card>
+          <SlideCanvasViewer
+            deckTitle={config.title}
+            slides={config.slides}
+            currentSlideIndex={currentSlideIndex}
+            visitedSlides={visitedSlides}
+            deckId={config.deckId}
+            deckSource={config.deckSource}
+            renderMode={config.renderMode}
+            isLiveMode={isLiveMode}
+            isInteractionBlocked={exitModalOpen}
+            onSelectSlide={navigateToSlide}
+            onPrevSlide={handlePrevSlide}
+            onNextSlide={handleNextSlide}
+            onCompleteRehearsal={() => setExitModalOpen(true)}
+          />
         </div>
 
         {/* Right Column: Visual Pacing Stopwatch & Hardware Feeds (5 cols) */}

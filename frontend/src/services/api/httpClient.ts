@@ -257,13 +257,17 @@ async function parseResponseBody(response: Response): Promise<{ ok: boolean; pay
   return { ok: true, payload: text };
 }
 
+type HttpMethod = 'GET' | 'POST' | 'DELETE';
+type ResponseType = 'json' | 'blob';
+
 async function executeFetch<T>(
-  method: 'GET' | 'POST',
+  method: HttpMethod,
   resolvedUrl: string,
   excludedEndpoint: boolean,
   body?: unknown,
   options: RequestOptions = {},
   overrideAccessToken?: string,
+  responseType: ResponseType = 'json',
 ): Promise<T> {
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const controller = new AbortController();
@@ -286,7 +290,7 @@ async function executeFetch<T>(
   try {
     const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
     const headers: Record<string, string> = {
-      Accept: 'application/json',
+      Accept: responseType === 'blob' ? 'image/*, application/json' : 'application/json',
       ...options.headers,
     };
 
@@ -320,15 +324,20 @@ async function executeFetch<T>(
     const response = await fetch(resolvedUrl, {
       method,
       headers,
-      body: method === 'GET' ? undefined : requestBody,
+      body: method === 'GET' || method === 'DELETE' ? undefined : requestBody,
       signal: controller.signal,
     });
 
-    const parsed = await parseResponseBody(response);
-
     if (!response.ok) {
-      throw new ApiClientError(normalizeHttpError(response.status, response.statusText, parsed.payload));
+      const parsedError = await parseResponseBody(response);
+      throw new ApiClientError(normalizeHttpError(response.status, response.statusText, parsedError.payload));
     }
+
+    if (responseType === 'blob') {
+      return (await response.blob()) as T;
+    }
+
+    const parsed = await parseResponseBody(response);
 
     if (!parsed.ok) {
       throw new ApiClientError({
@@ -436,10 +445,11 @@ async function performSingleFlightRefresh(
 }
 
 async function request<T>(
-  method: 'GET' | 'POST',
+  method: HttpMethod,
   path: string,
   body?: unknown,
   options: RequestOptions = {},
+  responseType: ResponseType = 'json',
 ): Promise<T> {
   const resolvedUrl = buildUrl(path);
   const excludedEndpoint = isExcludedEndpoint(resolvedUrl, options);
@@ -456,6 +466,8 @@ async function request<T>(
       excludedEndpoint,
       body,
       options,
+      undefined,
+      responseType,
     );
   } catch (error) {
     const isUnauthorized =
@@ -485,6 +497,7 @@ async function request<T>(
       body,
       options,
       newAccessToken,
+      responseType,
     );
   }
 }
@@ -495,6 +508,12 @@ export const httpClient = {
   },
   post<T>(path: string, body?: unknown, options?: RequestOptions): Promise<T> {
     return request<T>('POST', path, body, options);
+  },
+  delete<T = void>(path: string, options?: RequestOptions): Promise<T> {
+    return request<T>('DELETE', path, undefined, options);
+  },
+  getBlob(path: string, options?: RequestOptions): Promise<Blob> {
+    return request<Blob>('GET', path, undefined, options, 'blob');
   },
 };
 

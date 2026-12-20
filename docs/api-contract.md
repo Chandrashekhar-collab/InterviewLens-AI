@@ -1,214 +1,200 @@
 # InterviewLens AI — Shared API Contract & Governance Specification
 
-**Document Version:** 0.1.0-draft  
-**Status:** DRAFT / INITIAL GOVERNANCE OUTLINE  
-**Repository:** `InterviewLens-AI`  
-**Shared Path:** `docs/api-contract.md`  
+**Document Version:** 0.2.0-phase2-draft
+**Status:** LIVING CONTRACT (v1 Baseline VERIFIED + Phase 2 Expansion PROPOSED)
+**Repository:** `InterviewLens-AI`
+**Shared Path:** `docs/api-contract.md`
 
 ---
 
 ## 1. Project Overview & Ownership
 
-InterviewLens AI (Adaptive AI-Based Interview and Presentation Assessment System) is collaboratively developed by two independent engineers working across dedicated Git branches:
+InterviewLens AI (Adaptive AI-Based Interview and Presentation Assessment Platform) is collaboratively developed across dedicated Git branches:
 
 * **Frontend Ownership:** Chandrashekhar M D (Branch: `frontend`, Workspace: `/frontend`)
 * **Backend Ownership:** Lohith (Branch: `backend`, Workspace: `/backend`)
 
-This document defines the interface boundary between the frontend presentation layer and the backend machine-learning / assessment services. It establishes protocol governance, lifecycle definitions, and schema placeholders.
-
-> **CRITICAL CONTRACT NOTICE:**  
-> This document is an initial governance and structure specification. It is **not** an active implementation contract. The backend currently implements **zero** verified endpoints. All endpoint paths, payload structures, schemas, and status codes outlined below are strictly marked `[STATUS: PROPOSED]` or `[STATUS: PLACEHOLDER]`. They are proposals for review and mutual agreement, not unilateral specifications.
+This document defines the shared HTTP interface boundary between the React frontend and FastAPI backend.
 
 ---
 
 ## 2. Contract Governance & Status Definitions
 
-To prevent divergence between independent frontend and backend development tracks, every endpoint, schema, and lifecycle state in this document must carry an explicit status tag:
+Every endpoint and schema section carries one explicit lifecycle status tag:
 
-* `[STATUS: PROPOSED]` — A draft specification proposed by either developer. It is non-binding and subject to review and modification based on backend architecture or frontend UI requirements.
-* `[STATUS: AGREED]` — Formally reviewed, discussed, and accepted by both Chandrashekhar and Lohith. Once marked `AGREED`, mock adapters and backend service skeletons may be implemented against this shape.
-* `[STATUS: VERIFIED]` — The endpoint is fully implemented on the backend, operational on `localhost`, and validated with automated integration checks matching the agreed TypeScript schemas.
+* `[STATUS: PROPOSED]` — Draft contract proposed for joint review. Non-binding; frontend may implement mock adapters and defensive HTTP wrappers targeting this shape.
+* `[STATUS: AGREED]` — Reviewed and approved by both Chandrashekhar and Lohith. Ready for independent frontend and backend implementation.
+* `[STATUS: VERIFIED]` — Implemented on the backend, operational locally, and validated end-to-end against frontend TypeScript types.
 
-### 2.1 Change Approval Process
-1. **Proposal:** Either developer submits changes to this document via a pull request or patch branch with items tagged `[STATUS: PROPOSED]`.
-2. **Review:** The other developer reviews the proposal for technical feasibility, resource constraints, and data structure suitability.
-3. **Mutual Agreement:** Once both developers agree, the tag is updated to `[STATUS: AGREED]`.
-4. **Implementation & Verification:** Backend implements the endpoint; frontend validates the mock/HTTP adapter against the live server. Upon successful end-to-end testing, the tag becomes `[STATUS: VERIFIED]`.
-5. **No Breaking Changes:** Existing `[STATUS: AGREED]` schemas cannot be unilaterally altered without re-opening the review cycle.
+### Change Approval Process
+1. **Proposal:** Author adds/updates specifications tagged `[STATUS: PROPOSED]`.
+2. **Review & Agreement:** Partner reviews feasibility on 8 GB RAM / zero-cost stack and promotes approved contracts to `[STATUS: AGREED]`.
+3. **Implementation & Verification:** Both sides implement against the agreed shape; once end-to-end tests pass cleanly, status advances to `[STATUS: VERIFIED]`.
+4. **Compatibility Rule:** Existing `[STATUS: VERIFIED]` fields must remain backward-compatible (additive optional fields or nullable columns only).
 
 ---
 
-## 3. Communication Standards & Common Envelope
+## 3. Communication Standards & Auth Model `[STATUS: VERIFIED]`
 
-### 3.1 Base Configuration `[STATUS: PROPOSED]`
-* **Protocol:** HTTP/1.1 (Local REST API)
-* **Base URL:** `http://localhost:8000/api/v1` (Configured via `VITE_API_BASE_URL` in frontend `.env`)
-* **Content-Type:** `application/json; charset=utf-8`
+* **Protocol:** Local REST API (`http://127.0.0.1:8000`)
+* **API Version Prefix:** `/api/v1` (Configured via `VITE_API_BASE_URL`)
+* **Health Route:** `GET /health` and `GET /api/v1/health`
+* **Content-Type:** `application/json; charset=utf-8` (except multipart uploads using `multipart/form-data` and binary image downloads using `image/*`)
+* **Authentication:** Short-lived Bearer JWT access token (`Authorization: Bearer <access_token>`) + rotating opaque refresh token (`POST /api/v1/auth/refresh`).
+* **Errors:** FastAPI validation/HTTP errors (`{ "detail": ... }`) and `AppException` (`{ "success": false, "error": { "code": "...", "message": "...", "details": ... } }`).
 
-### 3.2 Standard Response Envelope `[STATUS: PROPOSED]`
-All HTTP responses should conform to a consistent envelope structure:
+---
 
-```json
-{
-  "success": true,
-  "data": {},
-  "error": null,
-  "meta": {
-    "timestamp": "2026-11-24T15:30:00Z",
-    "requestId": "req_sample_id_placeholder"
+## 4. Currently Implemented v1 Baseline Endpoints `[STATUS: VERIFIED]`
+
+All endpoints below reflect the checked-out backend revision (`7c834f5d86c8e0e60dd89eb3d2458ed5668e1c21`) and active frontend `services/api/*`:
+
+* **Health:** `GET /health`, `GET /api/v1/health` `[STATUS: VERIFIED]`
+* **Auth:**
+  * `POST /api/v1/auth/register` `[STATUS: VERIFIED]`
+  * `POST /api/v1/auth/login` `[STATUS: VERIFIED]`
+  * `POST /api/v1/auth/refresh` `[STATUS: VERIFIED]`
+  * `POST /api/v1/auth/logout` `[STATUS: VERIFIED]`
+  * `GET /api/v1/auth/me` `[STATUS: VERIFIED]`
+* **Interviews:**
+  * `POST /api/v1/interviews`, `GET /api/v1/interviews`, `GET /api/v1/interviews/{interview_id}` `[STATUS: VERIFIED]`
+  * `POST /api/v1/interviews/{interview_id}/start`, `GET /api/v1/interviews/{interview_id}/questions/current`, `POST /api/v1/interviews/{interview_id}/questions/next` `[STATUS: VERIFIED]`
+  * `POST /api/v1/interviews/{interview_id}/complete`, `POST /api/v1/interviews/{interview_id}/abandon`, `GET /api/v1/interviews/{interview_id}/report` `[STATUS: VERIFIED]`
+  * `POST /api/v1/interviews/{interview_id}/telemetry/head-orientation`, `POST /api/v1/interviews/{interview_id}/telemetry/gestures` `[STATUS: VERIFIED]`
+* **Evaluations:**
+  * `POST /api/v1/evaluations/text`, `POST /api/v1/evaluations/audio/{recording_id}` `[STATUS: VERIFIED]`
+  * `GET /api/v1/evaluations/interview/{interview_id}`, `GET /api/v1/evaluations/{evaluation_id}` `[STATUS: VERIFIED]`
+* **Audio & Speech Mechanics:**
+  * `POST /api/v1/audio/upload` (currently requires `interview_id`) `[STATUS: VERIFIED]`
+  * `POST /api/v1/audio/{recording_id}/analyze`, `GET /api/v1/audio/{recording_id}`, `GET /api/v1/audio/{recording_id}/transcript`, `GET /api/v1/audio/{recording_id}/report` `[STATUS: VERIFIED]`
+* **Presentations (Manual Outline Baseline):**
+  * `POST /api/v1/presentations`, `GET /api/v1/presentations`, `GET /api/v1/presentations/{presentation_id}` `[STATUS: VERIFIED]`
+  * `POST /api/v1/presentations/{presentation_id}/start`, `GET /api/v1/presentations/{presentation_id}/slides`, `POST /api/v1/presentations/{presentation_id}/slides/progress` `[STATUS: VERIFIED]`
+  * `POST /api/v1/presentations/{presentation_id}/telemetry/head-orientation`, `POST /api/v1/presentations/{presentation_id}/telemetry/gestures` `[STATUS: VERIFIED]`
+  * `POST /api/v1/presentations/{presentation_id}/complete`, `GET /api/v1/presentations/{presentation_id}/report` `[STATUS: VERIFIED]`
+
+---
+
+## 5. Phase 2 Expansion — Personal PPTX/PDF Deck Management & Slide Viewer `[STATUS: PROPOSED]`
+
+All endpoints in Section 5 require `Authorization: Bearer <access_token>` and enforce strict resource ownership (`deck.user_id === current_user.id`, HTTP `403` otherwise).
+
+### 5.0 Error Behavior & Status Codes `[STATUS: PROPOSED]`
+
+| HTTP Status | Trigger Conditions | Expected Payload Shape |
+| :--- | :--- | :--- |
+| `400 Bad Request` | Corrupt/malformed PPTX ZIP or PDF binary, encrypted PPTX, invalid extension (`.ppt`/`.pptm`/unknown), zero slides, or `slide_index` out of bounds (`< 0` or `>= slide_count`). | `{ "success": false, "data": null, "error": { "code": "INVALID_DECK_FILE", "message": "..." } }` or FastAPI `{ "detail": "..." }` |
+| `401 Unauthorized` | Missing, expired, or invalid Bearer access token (triggers frontend single-flight refresh). | `{ "detail": "Not authenticated" }` / `UNAUTHORIZED` |
+| `403 Forbidden` | Authenticated user accesses, streams slides from, deletes, or creates a presentation from another user's deck (`deck.user_id !== current_user.id`). | `{ "success": false, "data": null, "error": { "code": "FORBIDDEN", "message": "..." } }` |
+| `404 Not Found` | `deck_id` does not exist or `slide_index` / image file does not exist (`render_mode: "structured_cards"` when requesting `/image` or `/thumbnail`). | `{ "success": false, "data": null, "error": { "code": "NOT_FOUND", "message": "..." } }` |
+| `413 Payload Too Large` | Uploaded `.pptx` or `.pdf` file exceeds `25 MB` (`26,214,400` bytes). | `{ "detail": "Presentation file exceeds 25 MB limit." }` |
+| `422 Unprocessable Entity` | Missing required multipart `file`, invalid `title` length (`< 3` or `> 200`), invalid query params (`skip < 0`, `limit < 1` or `> 100`), or slide count `> 40`. | FastAPI `{ "detail": [{ "loc": [...], "msg": "...", "type": "..." }] }` |
+
+### 5.1 Upload Presentation Deck `[STATUS: PROPOSED]`
+* **Endpoint:** `POST /api/v1/decks/upload`
+* **Content-Type:** `multipart/form-data`
+* **Form Fields:**
+  * `file` (required binary `.pptx` or `.pdf`, max 25 MB / 26,214,400 bytes, max 40 slides)
+  * `title` (optional string `3..200` chars; defaults to sanitized filename stem)
+* **Backend Validation & Processing Requirements:**
+  * Validate extension + magic bytes (`PK\x03\x04` OOXML ZIP for `.pptx`, `%PDF-` for `.pdf`).
+  * Enforce zip-bomb / XML safety checks via `defusedxml`.
+  * Two-tier rendering: use headless LibreOffice (`soffice --headless --convert-to pdf`) + `pypdfium2` + `Pillow` when LibreOffice is installed (`render_mode: "rendered_images"`); degrade cleanly to `python-pptx` extracted titles, text, speaker notes, and embedded bitmap extraction (`render_mode: "structured_cards"`) if LibreOffice is absent. PDF uploads always use `pypdfium2` + `pypdf` (`render_mode: "rendered_images"`).
+* **Field Requirements (`PptDeckDetailResponse`):**
+  * **Required:** `id`, `user_id`, `title`, `original_filename`, `file_format` (`"pptx" | "pdf"`), `file_size_bytes`, `slide_count`, `render_mode` (`"rendered_images" | "structured_cards"`), `processing_status` (`"pending" | "processing" | "ready" | "failed"`), `error_message` (`string | null`), `created_at`, `slides`.
+  * **Optional:** `updated_at` (`string`, ISO-8601), `image_width` (`number | null`), `image_height` (`number | null`).
+  * **Required per `PptSlideItem`:** `slide_index`, `title`, `extracted_text`, `speaker_notes` (`string | null`), `has_rendered_image` (`boolean`), `has_thumbnail` (`boolean`).
+* **Response (`201 Created`):** `PptDeckDetailResponse`
+  ```json
+  {
+    "id": "uuid",
+    "user_id": "uuid",
+    "title": "Capstone Architecture Defense",
+    "original_filename": "capstone_defense.pptx",
+    "file_format": "pptx",
+    "file_size_bytes": 1842310,
+    "slide_count": 12,
+    "render_mode": "rendered_images",
+    "processing_status": "ready",
+    "error_message": null,
+    "created_at": "2026-12-20T09:00:00Z",
+    "updated_at": "2026-12-20T09:00:03Z",
+    "slides": [
+      {
+        "slide_index": 0,
+        "title": "Problem Statement",
+        "extracted_text": "Current interview preparation lacks...",
+        "speaker_notes": "Emphasize zero-cost architecture.",
+        "has_rendered_image": true,
+        "has_thumbnail": true,
+        "image_width": 1280,
+        "image_height": 720
+      }
+    ]
   }
-}
-```
+  ```
 
-### 3.3 Error Representation `[STATUS: PLACEHOLDER]`
-When `success` is `false`, the response will supply a structured error object:
+### 5.2 List User Decks `[STATUS: PROPOSED]`
+* **Endpoint:** `GET /api/v1/decks`
+* **Query Parameters:**
+  * `skip`: integer, optional, default `0`, `>= 0`
+  * `limit`: integer, optional, default `50`, `1 <= limit <= 100`
+* **Response (`200 OK`):** JSON array of `PptDeckResponse` items (without nested `slides[]`):
+  ```json
+  [
+    {
+      "id": "uuid",
+      "user_id": "uuid",
+      "title": "Capstone Architecture Defense",
+      "original_filename": "capstone_defense.pptx",
+      "file_format": "pptx",
+      "file_size_bytes": 1842310,
+      "slide_count": 12,
+      "render_mode": "rendered_images",
+      "processing_status": "ready",
+      "error_message": null,
+      "created_at": "2026-12-20T09:00:00Z",
+      "updated_at": "2026-12-20T09:00:03Z"
+    }
+  ]
+  ```
 
-```json
-{
-  "success": false,
-  "data": null,
-  "error": {
-    "code": "ERROR_CODE_PLACEHOLDER",
-    "message": "Human-readable description of error.",
-    "details": {}
-  },
-  "meta": {
-    "timestamp": "2026-11-24T15:30:00Z",
-    "requestId": "req_sample_id_placeholder"
-  }
-}
-```
+### 5.3 Get Single Deck Detail & Slides `[STATUS: PROPOSED]`
+* **Endpoint:** `GET /api/v1/decks/{deck_id}`
+* **Response (`200 OK`):** `PptDeckDetailResponse` (matches schema in Section 5.1).
+
+### 5.4 Protected Slide Image & Thumbnail Streams `[STATUS: PROPOSED]`
+* **Endpoints:**
+  * `GET /api/v1/decks/{deck_id}/slides/{slide_index}/image`
+  * `GET /api/v1/decks/{deck_id}/slides/{slide_index}/thumbnail`
+* **Auth Handling:** Protected via standard `Authorization: Bearer <access_token>` header (frontend fetches via `fetch` `Blob` -> `URL.createObjectURL`, never putting JWT tokens in URL query parameters).
+* **Response (`200 OK`):** Binary image payload (`image/webp` or `image/png`) with `Cache-Control: private, max-age=300`.
+* **Error Responses:** `401` (unauthenticated), `403` (not deck owner), `404` (deck missing, `slide_index` out of range, or slide has no rendered image).
+
+### 5.5 Delete Uploaded Deck `[STATUS: PROPOSED]`
+* **Endpoint:** `DELETE /api/v1/decks/{deck_id}`
+* **Behavior:** Deletes `ppt_decks` and cascade `ppt_slides` rows, removes stored source/image files from `storage/decks/`, and preserves historical `presentation_sessions` cleanly with `deck_id = NULL` (`ON DELETE SET NULL`).
+* **Response (`200 OK` or `204 No Content`):**
+  * `200 OK`:
+    ```json
+    {
+      "deleted": true,
+      "deck_id": "uuid"
+    }
+    ```
+  * Or `204 No Content` (empty body — handled by frontend `httpClient.delete`).
+
+### 5.6 Additive Extension to Presentation Creation `[STATUS: PROPOSED]`
+* **Endpoint:** `POST /api/v1/presentations`
+* **Additive Optional Request Field:**
+  * `deck_id` (`UUID | undefined`, optional) — Links an owned `ready` deck from `ppt_decks`. `slide_outline` remains required/populated (derived from deck slide titles) for backward compatibility.
+* **Additive Response Fields (`PresentationResponse`):**
+  * `deck_id` (`UUID | null`, optional/nullable)
+  * `presentation_source` (`"manual_outline" | "uploaded_deck"`, optional)
 
 ---
 
-## 4. Session Lifecycle Definitions `[STATUS: PLACEHOLDER]`
+## 6. Future Phases Contract Roadmap `[STATUS: PROPOSED]`
 
-The lifecycle of an assessment session is proposed to follow this state machine:
-
-```
-  [INITIALIZED]
-        │
-        ▼ (User starts session)
-  [IN_PROGRESS] ◄──► [PAUSED] (Optional)
-        │
-        ▼ (User finishes session / submits answers)
-  [PROCESSING_ASSESSMENT]
-        │
-        ├──────────────────────┐
-        ▼                      ▼
-  [COMPLETED]               [FAILED / ABORTED]
-```
-
-* **`INITIALIZED`:** Session configuration created; devices tested; questions queued.
-* **`IN_PROGRESS`:** Active interview or presentation timer running; answers or telemetry streaming/recording.
-* **`PAUSED`:** Timer paused; stream processing suspended.
-* **`PROCESSING_ASSESSMENT`:** Data submitted; backend scoring/assessment calculation underway.
-* **`COMPLETED`:** Evaluation report generated and available for retrieval.
-* **`FAILED / ABORTED`:** Session terminated by user or aborted due to unrecoverable hardware/network failure.
-
----
-
-## 5. Draft Functional Sections & Endpoint Proposals
-
-All endpoints below are non-binding proposals subject to joint backend review.
-
-### 5.1 System Health & Diagnostics
-* **Endpoint Proposal:** `GET /health` `[STATUS: PROPOSED]`
-  * **Purpose:** Connectivity check for frontend to verify local backend availability.
-  * **Response Placeholder:**
-    ```json
-    {
-      "success": true,
-      "data": {
-        "status": "ok",
-        "version": "0.1.0",
-        "service": "interviewlens-backend"
-      },
-      "error": null
-    }
-    ```
-
-### 5.2 Session Management `[STATUS: PROPOSED]`
-* **Endpoint Proposal:** `POST /sessions` `[STATUS: PROPOSED]`
-  * **Purpose:** Initialize a new interview or presentation rehearsal session.
-  * **Request Payload Placeholder:**
-    ```json
-    {
-      "mode": "technical_interview",
-      "targetRole": "software_engineer",
-      "difficulty": "entry",
-      "questionCount": 5
-    }
-    ```
-  * **Response Placeholder:** Returns created session ID and generated question bank.
-
-* **Endpoint Proposal:** `GET /sessions/{sessionId}` `[STATUS: PROPOSED]`
-  * **Purpose:** Retrieve current session status and question progress.
-
-### 5.3 Interview Interaction & Answer Submission `[STATUS: PROPOSED]`
-* **Endpoint Proposal:** `POST /sessions/{sessionId}/answers` `[STATUS: PROPOSED]`
-  * **Purpose:** Submit user response for a specific question (supports text transcript or audio metadata).
-  * **Request Payload Placeholder:**
-    ```json
-    {
-      "questionId": "q_sample_01",
-      "answerText": "Candidate response text placeholder...",
-      "durationSeconds": 65,
-      "inputMethod": "speech_to_text"
-    }
-    ```
-  * **Response Placeholder:** Acknowledgment and submission receipt.
-
-### 5.4 Presentation & Speech Delivery Telemetry `[STATUS: PROPOSED]`
-* **Endpoint Proposal:** `POST /sessions/{sessionId}/telemetry` `[STATUS: PROPOSED]`
-  * **Purpose:** Batch submission of observable delivery indicators (speech pacing, pause counts, observable head orientation estimates).
-  * **Note:** Must strictly adhere to observable physical metrics; no psychological inference or confidence scoring.
-  * **Request Payload Placeholder:**
-    ```json
-    {
-      "elapsedSeconds": 120,
-      "calculatedWpm": 142,
-      "detectedPauses": 2,
-      "fillerWordCount": 3,
-      "headOrientationEstimate": "center_aligned"
-    }
-    ```
-
-### 5.5 Assessment Evaluation & Reporting `[STATUS: PROPOSED]`
-* **Endpoint Proposal:** `POST /sessions/{sessionId}/evaluate` `[STATUS: PROPOSED]`
-  * **Purpose:** Finalize session and trigger comprehensive assessment computation.
-
-* **Endpoint Proposal:** `GET /sessions/{sessionId}/report` `[STATUS: PROPOSED]`
-  * **Purpose:** Retrieve the finalized performance assessment scorecard.
-  * **Response Payload Placeholder:**
-    ```json
-    {
-      "success": true,
-      "data": {
-        "sessionId": "sess_sample_placeholder",
-        "overallScore": 82,
-        "metrics": {
-          "speechPacing": { "score": 85, "averageWpm": 140, "feedback": "Well-regulated speech rate." },
-          "fluency": { "score": 78, "fillerWordCount": 6, "feedback": "Minor hesitation observed." },
-          "contentRelevance": { "score": 84, "feedback": "Addressed key technical parameters." }
-        },
-        "recommendations": [
-          "Maintain current pacing during complex explanations."
-        ],
-        "disclaimer": "Automated evaluation based on observable delivery signals. Does not measure internal psychological states or traits."
-      },
-      "error": null
-    }
-    ```
-
----
-
-## 6. Integration Validation Protocol `[STATUS: PLACEHOLDER]`
-
-Before activating live HTTP mode (`VITE_USE_MOCK=false`) in the frontend:
-
-1. **Pre-Integration Review:** Chandrashekhar and Lohith hold a contract review checkpoint to promote relevant endpoints from `[STATUS: PROPOSED]` to `[STATUS: AGREED]`.
-2. **Backend Availability Check:** The frontend sends a probe request to `GET /api/v1/health`.
-3. **Schema Compliance Verification:** Responses from the local backend must validate against the TypeScript interfaces defined in `frontend/src/types/`.
-4. **Error Handling Check:** The backend must return standardized error payloads for invalid requests (e.g., HTTP 400 with `error.code`), and the frontend must demonstrate non-blocking UI alert handling.
-5. **Joint Verification Sign-off:** Endpoints that pass end-to-end integration testing are updated to `[STATUS: VERIFIED]`.
+* **Phase 3 (Multimodal Presentation Coaching):** Nullable `audio_recordings.interview_id` + optional `presentation_id` on `POST /api/v1/audio/upload`, `slide_timings` in `POST /api/v1/presentations/{id}/slides/progress`, and spoken-to-slide alignment fields in `PresentationReportResponse`.
+* **Phase 4 (7-Subject Technical Interview Prep):** `GET /api/v1/curriculum/subjects`, `GET /api/v1/curriculum/subjects/{subject}/topics`, `GET /api/v1/curriculum/analytics/weak-topics`, additive `subject_slug`, `topic_slug`, `practice_mode` on `POST /api/v1/interviews`, plus `ideal_answer_summary` and `detected_mistakes` on `AnswerEvaluationResponse`.
