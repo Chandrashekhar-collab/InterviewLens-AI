@@ -22,6 +22,7 @@ import {
   HeadOrientationTelemetry,
   TrackingReliabilityLevel,
 } from '../../types/headOrientation';
+import { unlockOrientationAlertAudio } from '../../services/vision/orientationAlerts';
 
 export interface HeadOrientationMonitorPanelProps {
   isCameraActive: boolean;
@@ -270,7 +271,12 @@ export function HeadOrientationMonitorPanel({
             variant={isEnabled ? 'outline' : 'secondary'}
             size="sm"
             className="w-full text-xs"
-            onClick={onToggleEnabled}
+            onClick={() => {
+              if (!isEnabled) {
+                unlockOrientationAlertAudio();
+              }
+              onToggleEnabled();
+            }}
             disabled={!isCameraActive}
             isLoading={isRunning && telemetry.trackingStatus === 'initializing'}
             leftIcon={<Compass className="w-3.5 h-3.5 text-accent" />}
@@ -284,7 +290,12 @@ export function HeadOrientationMonitorPanel({
                 variant="ghost"
                 size="sm"
                 className="text-[11px] border border-line"
-                onClick={onTogglePause}
+                onClick={() => {
+                  if (isPaused) {
+                    unlockOrientationAlertAudio();
+                  }
+                  onTogglePause();
+                }}
                 leftIcon={
                   isPaused ? (
                     <Play className="w-3 h-3 text-accent" />

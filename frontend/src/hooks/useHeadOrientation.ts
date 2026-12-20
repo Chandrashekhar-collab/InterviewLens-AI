@@ -18,6 +18,11 @@ import {
   estimateAnglesFromTransformationMatrix,
   extractGuidePoints,
 } from '../services/vision/headPoseEngine';
+import {
+  closeOrientationAlertAudio,
+  HeadOrientationAlertTracker,
+  triggerOrientationAlert,
+} from '../services/vision/orientationAlerts';
 
 const INFERENCE_INTERVAL_MS = 135; // ~7.4 FPS staggered alongside gesture inference (~10 FPS)
 const EMA_ALPHA = 0.35; // Exponential smoothing factor for jitter-free approximate degrees
@@ -137,6 +142,12 @@ export function useHeadOrientation({
   const lastInferenceAtRef = useRef<number>(0);
   const lastTimestampMsRef = useRef<number>(0);
   const metricsRef = useRef<InternalHeadMetrics>(createEmptyHeadMetrics());
+  const alertTrackerRef = useRef<HeadOrientationAlertTracker>(
+    new HeadOrientationAlertTracker({
+      debounceFrames: thresholds.orientationEventDebounceFrames,
+    }),
+  );
+  alertTrackerRef.current.setDebounceFrames(thresholds.orientationEventDebounceFrames);
   const includeOverlayRef = useRef<boolean>(includeOverlayPoints);
   includeOverlayRef.current = includeOverlayPoints;
 
@@ -185,6 +196,8 @@ export function useHeadOrientation({
 
   const disposeLandmarker = useCallback(() => {
     stopLoop();
+    alertTrackerRef.current.reset(false);
+    closeOrientationAlertAudio();
     if (landmarkerRef.current) {
       try {
         landmarkerRef.current.close();
@@ -198,6 +211,7 @@ export function useHeadOrientation({
 
   const resetSessionMetrics = useCallback(() => {
     metricsRef.current = createEmptyHeadMetrics();
+    alertTrackerRef.current.reset(true);
     clearTelemetrySamples();
     setTelemetry({
       trackingStatus: 'standby',
@@ -265,6 +279,7 @@ export function useHeadOrientation({
     if (isPaused) {
       runIdRef.current += 1;
       stopLoop();
+      alertTrackerRef.current.reset(false);
       setTelemetry((prev) => ({
         ...prev,
         trackingStatus: 'paused',
@@ -412,6 +427,11 @@ export function useHeadOrientation({
                 direction = classifyHeadDirection(activeAngles, thresholds);
                 status = 'face_detected';
 
+                const alertDirection = alertTrackerRef.current.evaluate(direction, now);
+                if (alertDirection) {
+                  triggerOrientationAlert(alertDirection);
+                }
+
                 m.yawSum += activeAngles.yawDeg;
                 m.pitchSum += activeAngles.pitchDeg;
                 m.rollSum += activeAngles.rollDeg;
@@ -461,6 +481,7 @@ export function useHeadOrientation({
                 m.smoothedAngles = null;
                 m.candidateDirection = null;
                 m.candidateDirectionFrames = 0;
+                alertTrackerRef.current.onTrackingLost();
 
                 if (
                   m.wasTracked &&
