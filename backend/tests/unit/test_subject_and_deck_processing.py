@@ -186,3 +186,13 @@ def test_pdf_rasterization_and_blank_scanned_pdf(tmp_path):
         assert slide["extracted_text"] == ""
         assert (out_dir / slide["image_filename"]).exists()
         assert (out_dir / slide["thumbnail_filename"]).exists()
+
+
+def test_report_chart_pie_slices_and_empty_handling():
+    """Verify PieSlice percentages sum to 100 and empty counts return []."""
+    from app.services.report_service import ReportService
+
+    assert ReportService._build_pie_slices({}) == []
+    slices = ReportService._build_pie_slices({"python": 2, "dsa": 1, "dbms": 1})
+    assert len(slices) == 3
+    assert sum(s.percentage for s in slices) == pytest.approx(100.0, abs=0.05)

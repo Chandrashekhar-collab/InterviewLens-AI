@@ -10,6 +10,7 @@ from sqlalchemy.orm import selectinload
 from app.core.exceptions import ForbiddenException, NotFoundException
 from app.models.interview import Interview
 from app.models.interview_question import InterviewQuestion
+from app.models.presentation import PresentationSession
 from app.models.recording import AudioRecording
 from app.models.telemetry import GestureObservationRecord, HeadOrientationRecord
 from app.schemas.audio import SpeechReportResponse
@@ -17,9 +18,14 @@ from app.schemas.evaluation import AnswerEvaluationResponse
 from app.schemas.interview import InterviewResponse
 from app.schemas.report import (
     AdaptiveQuestionHistoryItem,
+    CandidateProgressCardResponse,
+    ChartSeriesPoint,
     HistoricalComparisonSummary,
     InterviewPerformanceReportResponse,
+    PieSlice,
+    ProgressSessionItem,
     QuestionPerformanceItem,
+    ReportChartData,
 )
 from app.schemas.telemetry import (
     GestureObservationSummaryResponse,
@@ -40,6 +46,91 @@ class ReportService:
                 seen.add(item)
                 result.append(item)
         return result
+
+    @classmethod
+    def _build_pie_slices(cls, counts: Dict[str, int]) -> List[PieSlice]:
+        """Convert integer category counts into normalized PieSlice entries."""
+        total = sum(v for v in counts.values() if v > 0)
+        if total == 0:
+            return []
+        slices: List[PieSlice] = []
+        for label, val in counts.items():
+            if val > 0:
+                slices.append(
+                    PieSlice(
+                        label=label,
+                        value=val,
+                        percentage=round((val / total) * 100.0, 2),
+                    )
+                )
+        return slices
+
+    @classmethod
+    def _build_report_charts(
+        cls,
+        question_reports: List[QuestionPerformanceItem],
+    ) -> ReportChartData:
+        """Build Bar and Pie chart datasets from a single interview's question reports."""
+        question_scores_bar: List[ChartSeriesPoint] = []
+        cat_counts: Dict[str, int] = {}
+        band_counts: Dict[str, int] = {
+            "Strong (>=75)": 0,
+            "Moderate (50-74.9)": 0,
+            "Needs Work (<50)": 0,
+        }
+        dim_totals: Dict[str, List[float]] = {
+            "Relevance": [],
+            "Keyword Coverage": [],
+            "Rubric Coverage": [],
+            "Completeness": [],
+            "Structure": [],
+        }
+        filler_counts: Dict[str, int] = {}
+
+        for item in question_reports:
+            cat_counts[item.category] = cat_counts.get(item.category, 0) + 1
+            if item.score is not None:
+                question_scores_bar.append(
+                    ChartSeriesPoint(
+                        label=f"Q{item.order_index}",
+                        value=round(item.score, 2),
+                        category=item.category,
+                        difficulty=item.difficulty,
+                    )
+                )
+                if item.score >= 75.0:
+                    band_counts["Strong (>=75)"] += 1
+                elif item.score >= 50.0:
+                    band_counts["Moderate (50-74.9)"] += 1
+                else:
+                    band_counts["Needs Work (<50)"] += 1
+
+            if item.answer_evaluation is not None:
+                ev = item.answer_evaluation
+                dim_totals["Relevance"].append(ev.relevance_score)
+                dim_totals["Keyword Coverage"].append(ev.keyword_coverage_score)
+                dim_totals["Rubric Coverage"].append(ev.rubric_coverage_score)
+                dim_totals["Completeness"].append(ev.completeness_score)
+                dim_totals["Structure"].append(ev.structure_score)
+
+            if item.speech_analysis is not None and item.speech_analysis.filler_words_breakdown:
+                for word, cnt in item.speech_analysis.filler_words_breakdown.items():
+                    if cnt > 0:
+                        filler_counts[word] = filler_counts.get(word, 0) + cnt
+
+        evaluation_dimensions_bar = [
+            ChartSeriesPoint(label=dim, value=round(sum(vals) / len(vals), 2))
+            for dim, vals in dim_totals.items()
+            if vals
+        ]
+
+        return ReportChartData(
+            question_scores_bar=question_scores_bar,
+            evaluation_dimensions_bar=evaluation_dimensions_bar,
+            category_distribution_pie=cls._build_pie_slices(cat_counts),
+            score_band_pie=cls._build_pie_slices(band_counts),
+            speech_filler_pie=cls._build_pie_slices(filler_counts),
+        )
 
     @classmethod
     async def generate_interview_report(
@@ -272,6 +363,7 @@ class ReportService:
             improvement_suggestions=cls._deduplicate(all_suggestions),
             recommended_practice_topics=cls._deduplicate(all_practice_topics),
             historical_comparison=historical_comparison,
+            chart_data=cls._build_report_charts(question_reports),
         )
 
         if interview.status == "completed":
@@ -279,3 +371,113 @@ class ReportService:
             await db.commit()
 
         return report
+
+    @classmethod
+    async def get_candidate_progress_card(
+        cls,
+        db: AsyncSession,
+        user_id: uuid.UUID,
+    ) -> CandidateProgressCardResponse:
+        """Build candidate progress card with Bar & Pie chart datasets across all sessions."""
+        int_res = await db.execute(
+            select(Interview)
+            .where(Interview.user_id == user_id)
+            .options(
+                selectinload(Interview.interview_questions),
+                selectinload(Interview.recordings).selectinload(AudioRecording.speech_analysis),
+            )
+            .order_by(Interview.created_at.asc())
+        )
+        interviews = list(int_res.scalars().all())
+
+        pres_res = await db.execute(
+            select(PresentationSession).where(PresentationSession.user_id == user_id)
+        )
+        presentations = list(pres_res.scalars().all())
+
+        completed_interviews = [i for i in interviews if i.status == "completed"]
+        completed_presentations = [p for p in presentations if p.status == "completed"]
+
+        session_scores: List[float] = []
+        fluency_scores: List[float] = []
+        subject_score_lists: Dict[str, List[float]] = {}
+        subject_counts: Dict[str, int] = {}
+        trend_bar: List[ChartSeriesPoint] = []
+        band_counts: Dict[str, int] = {
+            "Strong (>=75)": 0,
+            "Moderate (50-74.9)": 0,
+            "Needs Work (<50)": 0,
+        }
+        recent_sessions: List[ProgressSessionItem] = []
+
+        for idx, interview in enumerate(completed_interviews, start=1):
+            q_scores = [q.score for q in interview.interview_questions if q.score is not None]
+            avg_s = round(sum(q_scores) / len(q_scores), 2) if q_scores else None
+            subj_label = interview.subject or interview.interview_type
+            subject_counts[subj_label] = subject_counts.get(subj_label, 0) + 1
+
+            if avg_s is not None:
+                session_scores.append(avg_s)
+                subject_score_lists.setdefault(subj_label, []).append(avg_s)
+                trend_bar.append(
+                    ChartSeriesPoint(
+                        label=f"Session {idx}",
+                        value=avg_s,
+                        category=subj_label,
+                        difficulty=interview.difficulty_level,
+                    )
+                )
+
+            for qs in q_scores:
+                if qs >= 75.0:
+                    band_counts["Strong (>=75)"] += 1
+                elif qs >= 50.0:
+                    band_counts["Moderate (50-74.9)"] += 1
+                else:
+                    band_counts["Needs Work (<50)"] += 1
+
+            for rec in interview.recordings:
+                if rec.speech_analysis:
+                    fl = AudioService.compute_fluency_score(rec.speech_analysis)
+                    if fl is not None:
+                        fluency_scores.append(fl)
+
+            recent_sessions.append(
+                ProgressSessionItem(
+                    interview_id=interview.id,
+                    title=interview.title,
+                    subject=interview.subject,
+                    interview_type=interview.interview_type,
+                    difficulty_level=interview.difficulty_level,
+                    overall_score=avg_s,
+                    completed_at=interview.completed_at,
+                )
+            )
+
+        subject_averages = {
+            subj: round(sum(vals) / len(vals), 2)
+            for subj, vals in subject_score_lists.items()
+            if vals
+        }
+        subject_performance_bar = [
+            ChartSeriesPoint(label=subj, value=avg, category=subj)
+            for subj, avg in subject_averages.items()
+        ]
+
+        return CandidateProgressCardResponse(
+            user_id=user_id,
+            total_interviews=len(interviews),
+            completed_interviews=len(completed_interviews),
+            total_presentations=len(presentations),
+            completed_presentations=len(completed_presentations),
+            overall_average_score=round(sum(session_scores) / len(session_scores), 2) if session_scores else None,
+            latest_interview_score=session_scores[-1] if session_scores else None,
+            best_interview_score=max(session_scores) if session_scores else None,
+            average_fluency_score=round(sum(fluency_scores) / len(fluency_scores), 2) if fluency_scores else None,
+            subject_averages=subject_averages,
+            interview_score_trend_bar=trend_bar,
+            subject_performance_bar=subject_performance_bar,
+            subject_distribution_pie=cls._build_pie_slices(subject_counts),
+            performance_tier_pie=cls._build_pie_slices(band_counts),
+            recent_sessions=list(reversed(recent_sessions[-5:])),
+        )

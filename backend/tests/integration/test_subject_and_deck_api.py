@@ -220,3 +220,70 @@ async def test_deck_upload_rejections_and_limits(client: AsyncClient, tmp_path):
             headers=headers,
         )
         assert over_slides.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_report_chart_data_and_candidate_progress_card(client: AsyncClient):
+    """Verify Bar/Pie chart_data in interview report and GET /api/v1/reports/progress-card."""
+    # Unauthenticated -> 401
+    assert (await client.get("/api/v1/reports/progress-card")).status_code == 401
+
+    headers = await get_auth_headers(client, "progress_chart@example.com", "Chart User")
+
+    # Complete a Python interview
+    create_res = await client.post(
+        "/api/v1/interviews",
+        json={
+            "title": "Python Progress Test",
+            "target_role": "software_engineer",
+            "subject": "python",
+            "interview_type": "technical",
+            "difficulty_level": "beginner",
+            "total_questions": 2,
+        },
+        headers=headers,
+    )
+    interview_id = create_res.json()["id"]
+    q1 = (await client.post(f"/api/v1/interviews/{interview_id}/start", headers=headers)).json()
+    await client.post(
+        "/api/v1/evaluations/text",
+        json={
+            "interview_id": interview_id,
+            "interview_question_id": q1["interview_question_id"],
+            "answer_text": "Lists are mutable O(N) scan while sets and dicts are hashable O(1) lookup.",
+        },
+        headers=headers,
+    )
+    q2 = (await client.post(f"/api/v1/interviews/{interview_id}/questions/next", json={}, headers=headers)).json()
+    await client.post(
+        "/api/v1/evaluations/text",
+        json={
+            "interview_id": interview_id,
+            "interview_question_id": q2["interview_question_id"],
+            "answer_text": "Strings are immutable so join avoids O(N^2) concatenation.",
+        },
+        headers=headers,
+    )
+    await client.post(f"/api/v1/interviews/{interview_id}/complete", headers=headers)
+
+    # Check chart_data on single interview report
+    rep = (await client.get(f"/api/v1/interviews/{interview_id}/report", headers=headers)).json()
+    charts = rep["chart_data"]
+    assert charts is not None
+    assert len(charts["question_scores_bar"]) == 2
+    assert len(charts["evaluation_dimensions_bar"]) == 5
+    assert sum(s["percentage"] for s in charts["category_distribution_pie"]) == pytest.approx(100.0, abs=0.1)
+    assert sum(s["percentage"] for s in charts["score_band_pie"]) == pytest.approx(100.0, abs=0.1)
+
+    # Check candidate progress card endpoint
+    card_res = await client.get("/api/v1/reports/progress-card", headers=headers)
+    assert card_res.status_code == 200
+    card = card_res.json()
+    assert card["total_interviews"] == 1
+    assert card["completed_interviews"] == 1
+    assert "python" in card["subject_averages"]
+    assert len(card["interview_score_trend_bar"]) == 1
+    assert len(card["subject_performance_bar"]) == 1
+    assert sum(s["percentage"] for s in card["subject_distribution_pie"]) == pytest.approx(100.0, abs=0.1)
+    assert sum(s["percentage"] for s in card["performance_tier_pie"]) == pytest.approx(100.0, abs=0.1)
+    assert len(card["recent_sessions"]) == 1

@@ -45,9 +45,14 @@ from app.schemas.presentation import (
 )
 from app.schemas.report import (
     AdaptiveQuestionHistoryItem,
+    CandidateProgressCardResponse,
+    ChartSeriesPoint,
     HistoricalComparisonSummary,
     InterviewPerformanceReportResponse,
+    PieSlice,
+    ProgressSessionItem,
     QuestionPerformanceItem,
+    ReportChartData,
 )
 from app.schemas.telemetry import (
     GestureObservationBatchRequest,
@@ -81,6 +86,11 @@ __all__ = [
     "InterviewEvaluationHistoryResponse",
     "QuestionPerformanceItem",
     "InterviewPerformanceReportResponse",
+    "ChartSeriesPoint",
+    "PieSlice",
+    "ReportChartData",
+    "ProgressSessionItem",
+    "CandidateProgressCardResponse",
     "DeckSlideResponse",
     "DeckResponse",
     "DeckDetailResponse",

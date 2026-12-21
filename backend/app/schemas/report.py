@@ -1,6 +1,7 @@
 """Pydantic v2 schemas for consolidated interview performance reports."""
 
-from typing import List, Optional
+from datetime import datetime
+from typing import Dict, List, Optional
 import uuid
 from pydantic import BaseModel, Field
 
@@ -47,6 +48,65 @@ class QuestionPerformanceItem(BaseModel):
     speech_analysis: Optional[SpeechReportResponse] = None
 
 
+class ChartSeriesPoint(BaseModel):
+    """Single data point for Bar / Trend charts."""
+
+    label: str
+    value: float
+    category: Optional[str] = None
+    difficulty: Optional[str] = None
+
+
+class PieSlice(BaseModel):
+    """Single slice for Pie / Donut charts."""
+
+    label: str
+    value: int
+    percentage: float
+
+
+class ReportChartData(BaseModel):
+    """Chart-ready Bar and Pie datasets for a single interview performance report."""
+
+    question_scores_bar: List[ChartSeriesPoint] = Field(default_factory=list)
+    evaluation_dimensions_bar: List[ChartSeriesPoint] = Field(default_factory=list)
+    category_distribution_pie: List[PieSlice] = Field(default_factory=list)
+    score_band_pie: List[PieSlice] = Field(default_factory=list)
+    speech_filler_pie: List[PieSlice] = Field(default_factory=list)
+
+
+class ProgressSessionItem(BaseModel):
+    """Recent completed interview summary on the candidate progress card."""
+
+    interview_id: uuid.UUID
+    title: str
+    subject: Optional[str] = None
+    interview_type: str
+    difficulty_level: str
+    overall_score: Optional[float] = None
+    completed_at: Optional[datetime] = None
+
+
+class CandidateProgressCardResponse(BaseModel):
+    """Candidate progress card with aggregated KPIs and Bar/Pie chart datasets."""
+
+    user_id: uuid.UUID
+    total_interviews: int
+    completed_interviews: int
+    total_presentations: int
+    completed_presentations: int
+    overall_average_score: Optional[float] = None
+    latest_interview_score: Optional[float] = None
+    best_interview_score: Optional[float] = None
+    average_fluency_score: Optional[float] = None
+    subject_averages: Dict[str, float] = Field(default_factory=dict)
+    interview_score_trend_bar: List[ChartSeriesPoint] = Field(default_factory=list)
+    subject_performance_bar: List[ChartSeriesPoint] = Field(default_factory=list)
+    subject_distribution_pie: List[PieSlice] = Field(default_factory=list)
+    performance_tier_pie: List[PieSlice] = Field(default_factory=list)
+    recent_sessions: List[ProgressSessionItem] = Field(default_factory=list)
+
+
 class InterviewPerformanceReportResponse(BaseModel):
     """Consolidated end-of-interview performance report for candidate & exhibition review."""
 
@@ -67,3 +127,4 @@ class InterviewPerformanceReportResponse(BaseModel):
     improvement_suggestions: List[str] = Field(default_factory=list)
     recommended_practice_topics: List[str] = Field(default_factory=list)
     historical_comparison: Optional[HistoricalComparisonSummary] = None
+    chart_data: Optional[ReportChartData] = None

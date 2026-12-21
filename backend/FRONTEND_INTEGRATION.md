@@ -733,7 +733,21 @@ Health check:
 
 ---
 
-## 13. Important Integration Rules
+## 13. Candidate Progress Card & Report Charts (`/api/v1/reports`)
+
+1. **Candidate Progress Card**: `GET /reports/progress-card` (`200 OK`, Bearer required)
+   - Returns `CandidateProgressCardResponse`:
+     - KPIs: `total_interviews`, `completed_interviews`, `total_presentations`, `completed_presentations`, `overall_average_score`, `latest_interview_score`, `best_interview_score`, `average_fluency_score`, `subject_averages`
+     - **Bar Charts**: `interview_score_trend_bar`, `subject_performance_bar` (`[{label, value, category, difficulty}]`)
+     - **Pie Charts**: `subject_distribution_pie`, `performance_tier_pie` (`[{label, value, percentage}]`)
+     - `recent_sessions`: latest 5 completed interviews
+2. **Per-Interview Chart Data**: `GET /interviews/{interview_id}/report` includes `chart_data` (`ReportChartData`) with:
+   - **Bar Charts**: `question_scores_bar`, `evaluation_dimensions_bar`
+   - **Pie Charts**: `category_distribution_pie`, `score_band_pie`, `speech_filler_pie`
+
+---
+
+## 14. Important Integration Rules
 
 1. Every protected endpoint requires a valid access token.
 2. Use actual UUIDs returned by the backend.
