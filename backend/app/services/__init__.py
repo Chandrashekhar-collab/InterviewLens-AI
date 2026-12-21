@@ -2,6 +2,7 @@
 
 from app.services.audio_service import AudioService
 from app.services.auth_service import AuthService
+from app.services.deck_service import DeckService
 from app.services.evaluation_service import EvaluationService
 from app.services.interview_service import InterviewService
 from app.services.presentation_service import PresentationService
@@ -16,4 +17,5 @@ __all__ = [
     "ReportService",
     "TelemetryService",
     "PresentationService",
+    "DeckService",
 ]

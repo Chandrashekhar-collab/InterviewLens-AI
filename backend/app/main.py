@@ -16,8 +16,16 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Application lifespan context manager for startup and shutdown procedures."""
     setup_logging()
     Path(settings.RECORDINGS_DIR).mkdir(parents=True, exist_ok=True)
+    Path(settings.DECKS_DIR).mkdir(parents=True, exist_ok=True)
     from app.engines.speech.compat import apply_pyav_compatibility_patch
     apply_pyav_compatibility_patch()
+    try:
+        from app.db.session import AsyncSessionLocal
+        from app.services.deck_service import DeckService
+        async with AsyncSessionLocal() as db:
+            await DeckService.recover_interrupted_decks(db)
+    except Exception as exc:
+        logger.warning(f"Skipping startup deck recovery check: {exc}")
     logger.info(f"Starting {settings.APP_NAME} v{settings.APP_VERSION} [{settings.APP_ENV}]")
     yield
     logger.info(f"Shutting down {settings.APP_NAME}")

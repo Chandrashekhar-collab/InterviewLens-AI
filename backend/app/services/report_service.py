@@ -199,14 +199,18 @@ class ReportService:
             )
             session_duration_seconds = max(0, int((c_at - s_at).total_seconds()))
 
-        # Historical comparison against prior completed interviews (never fabricated)
+        # Historical comparison against prior completed interviews (subject-scoped when subject is set)
+        prior_filters = [
+            Interview.user_id == user_id,
+            Interview.id != interview.id,
+            Interview.status == "completed",
+        ]
+        if interview.subject is not None:
+            prior_filters.append(Interview.subject == interview.subject)
+
         prior_res = await db.execute(
             select(Interview)
-            .where(
-                Interview.user_id == user_id,
-                Interview.id != interview.id,
-                Interview.status == "completed",
-            )
+            .where(*prior_filters)
             .options(selectinload(Interview.interview_questions))
         )
         prior_interviews = list(prior_res.scalars().all())
@@ -235,6 +239,7 @@ class ReportService:
             user_id=interview.user_id,
             title=interview.title,
             target_role=interview.target_role,
+            subject=interview.subject,
             interview_type=interview.interview_type,
             difficulty_level=interview.difficulty_level,
             experience_level=interview.experience_level,

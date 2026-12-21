@@ -70,6 +70,12 @@ class PresentationSession(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         ForeignKey("audio_recordings.id", ondelete="SET NULL"),
         nullable=True,
     )
+    deck_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("presentation_decks.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
     persisted_report: Mapped[Optional[Dict[str, Any]]] = mapped_column(
         JSON,
         nullable=True,

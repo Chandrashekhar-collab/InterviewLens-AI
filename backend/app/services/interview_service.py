@@ -39,6 +39,7 @@ class InterviewService:
             user_id=user_id,
             title=data.title.strip(),
             target_role=data.target_role.strip().lower(),
+            subject=data.subject,
             interview_type=data.interview_type,
             difficulty_level=data.difficulty_level,
             experience_level=data.experience_level,

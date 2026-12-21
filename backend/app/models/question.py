@@ -1,6 +1,6 @@
 """Question SQLAlchemy model for curated interview questions."""
 
-from typing import TYPE_CHECKING, Any, List
+from typing import TYPE_CHECKING, Any, List, Optional
 from sqlalchemy import Boolean, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -14,6 +14,11 @@ class Question(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     __tablename__ = "questions"
 
+    subject: Mapped[Optional[str]] = mapped_column(
+        String(50),
+        index=True,
+        nullable=True,
+    )
     category: Mapped[str] = mapped_column(
         String(50),
         index=True,

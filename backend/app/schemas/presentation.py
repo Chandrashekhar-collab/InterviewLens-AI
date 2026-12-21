@@ -15,11 +15,15 @@ from app.schemas.telemetry import (
 class PresentationCreateRequest(BaseModel):
     """Request payload for creating a new presentation assessment session."""
 
-    title: str = Field(..., min_length=3, max_length=200)
+    title: str = Field(..., min_length=1, max_length=200)
     topic: str = Field(..., min_length=3, max_length=300)
     target_audience: str = Field("technical_panel", min_length=2, max_length=150)
     target_duration_seconds: int = Field(300, ge=30, le=3600)
-    slide_outline: List[str] = Field(..., min_length=1, max_length=50)
+    slide_outline: Optional[List[str]] = Field(None, min_length=1, max_length=50)
+    deck_id: Optional[uuid.UUID] = Field(
+        None,
+        description="Optional uploaded presentation deck ID to bind slides from",
+    )
 
 
 class SlideProgressRequest(BaseModel):
@@ -73,6 +77,7 @@ class PresentationResponse(BaseModel):
     completed_at: Optional[datetime] = None
     actual_duration_seconds: Optional[int] = None
     audio_recording_id: Optional[uuid.UUID] = None
+    deck_id: Optional[uuid.UUID] = None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

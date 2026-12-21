@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.exceptions import BadRequestException, ForbiddenException, NotFoundException
+from app.models.deck import PresentationDeck
 from app.models.presentation import PresentationSession
 from app.models.recording import AudioRecording
 from app.models.telemetry import GestureObservationRecord, HeadOrientationRecord
@@ -42,7 +43,32 @@ class PresentationService:
         data: PresentationCreateRequest,
     ) -> PresentationSession:
         """Create a new presentation assessment session in 'draft' status."""
-        clean_outline = [s.strip() for s in data.slide_outline if s and s.strip()]
+        clean_outline = [s.strip() for s in (data.slide_outline or []) if s and s.strip()]
+        linked_deck_id: Optional[uuid.UUID] = None
+
+        if data.deck_id is not None:
+            deck_res = await db.execute(
+                select(PresentationDeck)
+                .where(
+                    PresentationDeck.id == data.deck_id,
+                    PresentationDeck.user_id == user_id,
+                )
+                .options(selectinload(PresentationDeck.slides))
+            )
+            deck = deck_res.scalar_one_or_none()
+            if not deck:
+                raise NotFoundException("Presentation deck not found")
+            if deck.processing_status != "ready":
+                raise BadRequestException(
+                    f"Presentation deck is not ready (current status: '{deck.processing_status}')"
+                )
+            linked_deck_id = deck.id
+            if not clean_outline:
+                clean_outline = [
+                    (s.title or f"Slide {s.slide_index + 1}")
+                    for s in sorted(deck.slides, key=lambda x: x.slide_index)
+                ]
+
         if not clean_outline:
             raise BadRequestException("slide_outline must contain at least one non-empty slide title")
 
@@ -56,6 +82,7 @@ class PresentationService:
             covered_slides=[],
             current_slide_index=0,
             status="draft",
+            deck_id=linked_deck_id,
         )
         db.add(session)
         await db.commit()

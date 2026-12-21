@@ -14,7 +14,8 @@ InterviewTypeLiteral = Literal[
     "mixed",
 ]
 
-DifficultyLiteral = Literal["easy", "medium", "hard"]
+SubjectLiteral = Literal["python", "dsa", "dbms"]
+DifficultyLiteral = Literal["easy", "medium", "hard", "beginner", "intermediate", "advanced"]
 ExperienceLiteral = Literal["entry", "mid", "senior", "lead"]
 StatusLiteral = Literal["draft", "in_progress", "completed", "abandoned"]
 
@@ -36,13 +37,17 @@ class InterviewCreateRequest(BaseModel):
         description="Target job title or profession",
         examples=["software_engineer"],
     )
+    subject: Optional[SubjectLiteral] = Field(
+        None,
+        description="Optional interview subject: python, dsa, or dbms",
+    )
     interview_type: InterviewTypeLiteral = Field(
         "mixed",
         description="Focus area: technical, behavioral, hr, communication, presentation, or mixed",
     )
     difficulty_level: DifficultyLiteral = Field(
         "medium",
-        description="Base difficulty: easy, medium, or hard",
+        description="Base difficulty: easy, medium, hard, beginner, intermediate, or advanced",
     )
     experience_level: ExperienceLiteral = Field(
         "mid",
@@ -60,6 +65,7 @@ class QuestionResponse(BaseModel):
     """Public representation of a question."""
 
     id: uuid.UUID
+    subject: Optional[str] = None
     category: str
     difficulty: str
     target_roles: List[str]
@@ -112,6 +118,7 @@ class InterviewResponse(BaseModel):
     user_id: uuid.UUID
     title: str
     target_role: str
+    subject: Optional[str] = None
     interview_type: str
     difficulty_level: str
     experience_level: str

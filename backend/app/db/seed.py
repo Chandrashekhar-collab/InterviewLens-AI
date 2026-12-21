@@ -17,6 +17,7 @@ async def seed_question_bank(db: AsyncSession) -> int:
         if q_data["question_text"] in existing_texts:
             continue
         question = Question(
+            subject=q_data.get("subject"),
             category=q_data["category"],
             difficulty=q_data["difficulty"],
             target_roles=q_data["target_roles"],

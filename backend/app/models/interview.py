@@ -34,6 +34,11 @@ class Interview(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         default="software_engineer",
         nullable=False,
     )
+    subject: Mapped[Optional[str]] = mapped_column(
+        String(50),
+        index=True,
+        nullable=True,
+    )
     interview_type: Mapped[str] = mapped_column(
         String(50),
         default="mixed",

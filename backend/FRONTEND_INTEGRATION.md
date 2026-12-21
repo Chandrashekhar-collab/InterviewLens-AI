@@ -164,14 +164,18 @@ Request:
 
 ```json
 {
-  "title": "Data Analyst Mock Interview",
-  "target_role": "data_analyst",
-  "interview_type": "mixed",
-  "difficulty_level": "medium",
+  "title": "Python Backend Mock Interview",
+  "target_role": "software_engineer",
+  "subject": "python",
+  "interview_type": "technical",
+  "difficulty_level": "beginner",
   "experience_level": "mid",
   "total_questions": 5
 }
 ```
+
+Supported optional `subject` values: `"python"`, `"dsa"`, `"dbms"`.
+Supported `difficulty_level` values: `"easy"`, `"medium"`, `"hard"`, `"beginner"`, `"intermediate"`, `"advanced"`.
 
 Expected status: `201 Created`.
 
@@ -715,7 +719,21 @@ Health check:
 
 ---
 
-## 12. Important Integration Rules
+## 12. PPTX / PDF Presentation Deck APIs (`/api/v1/decks`)
+
+1. `POST /decks/upload` (`201 Created`, `multipart/form-data`, Bearer required):
+   - Form fields: `file` (`.pptx` or `.pdf`, max 25 MB, max 40 slides), optional `title`
+   - Response (`DeckResponse`): `id`, `user_id`, `title`, `original_filename`, `file_format`, `file_size_bytes`, `processing_status` (`pending | processing | ready | failed`), `rendering_mode` (`rendered_images | structured_cards`), `slide_count`, `error_message`, `created_at`, `updated_at`
+2. `GET /decks` (`200 OK`): Paginated (`skip`, `limit`) list of owned `DeckResponse`.
+3. `GET /decks/{deck_id}` (`200 OK`): `DeckDetailResponse` including 0-based ordered `slides` (`slide_index`, `title`, `extracted_text`, `speaker_notes`, `width`, `height`, `has_image`, `has_thumbnail`, `image_url`, `thumbnail_url`, `structured_content`, `processing_status`).
+4. `GET /decks/{deck_id}/slides/{slide_index}/image` (`200 OK`, `image/png` or `404` when `rendering_mode == "structured_cards"`).
+5. `GET /decks/{deck_id}/slides/{slide_index}/thumbnail` (`200 OK`, `image/png` or `404` when `rendering_mode == "structured_cards"`).
+6. `DELETE /decks/{deck_id}` (`200 OK`): Deletes owned deck and stored assets (`404` if missing or non-owned).
+7. **Linking to Presentation Sessions**: Pass optional `"deck_id": "<deck_uuid>"` in `POST /presentations` (when provided, `slide_outline` can be omitted and is populated from the ready deck).
+
+---
+
+## 13. Important Integration Rules
 
 1. Every protected endpoint requires a valid access token.
 2. Use actual UUIDs returned by the backend.

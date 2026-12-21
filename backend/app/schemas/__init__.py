@@ -13,6 +13,12 @@ from app.schemas.auth import (
     UserRegisterRequest,
     UserResponse,
 )
+from app.schemas.deck import (
+    DeckDeleteResponse,
+    DeckDetailResponse,
+    DeckResponse,
+    DeckSlideResponse,
+)
 from app.schemas.evaluation import (
     AnswerEvaluationResponse,
     AudioAnswerEvaluationRequest,
@@ -75,4 +81,8 @@ __all__ = [
     "InterviewEvaluationHistoryResponse",
     "QuestionPerformanceItem",
     "InterviewPerformanceReportResponse",
+    "DeckSlideResponse",
+    "DeckResponse",
+    "DeckDetailResponse",
+    "DeckDeleteResponse",
 ]

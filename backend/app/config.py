@@ -60,6 +60,15 @@ class Settings(BaseSettings):
     MAX_UPLOAD_SIZE_BYTES: int = 25 * 1024 * 1024  # 25 MB default limit
     ALLOWED_AUDIO_EXTENSIONS: List[str] = [".wav", ".mp3", ".m4a", ".webm"]
 
+    # Presentation Deck Upload & Rendering Settings
+    DECKS_DIR: str = "storage/decks"
+    MAX_DECK_UPLOAD_SIZE_BYTES: int = 25 * 1024 * 1024  # 25 MB
+    MAX_DECK_SLIDES: int = 40
+    ALLOWED_DECK_EXTENSIONS: List[str] = [".pptx", ".pdf"]
+    DECK_RENDER_DPI: int = 144
+    DECK_THUMBNAIL_MAX_WIDTH: int = 320
+    LIBREOFFICE_TIMEOUT_SECONDS: int = 45
+
     # Speech Analysis Engine Settings
     WHISPER_MODEL_SIZE: str = "tiny"  # Lightweight for 8GB RAM development
     WHISPER_DEVICE: str = "cpu"

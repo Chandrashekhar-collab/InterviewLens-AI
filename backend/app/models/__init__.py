@@ -1,6 +1,7 @@
 """SQLAlchemy models package."""
 
 from app.models.answer_evaluation import AnswerEvaluation
+from app.models.deck import PresentationDeck, PresentationSlide
 from app.models.interview import Interview
 from app.models.interview_question import InterviewQuestion
 from app.models.presentation import PresentationSession
@@ -20,6 +21,8 @@ __all__ = [
     "SpeechAnalysis",
     "AnswerEvaluation",
     "PresentationSession",
+    "PresentationDeck",
+    "PresentationSlide",
     "HeadOrientationRecord",
     "GestureObservationRecord",
 ]
