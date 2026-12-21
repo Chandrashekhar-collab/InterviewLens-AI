@@ -747,7 +747,27 @@ Health check:
 
 ---
 
-## 14. Important Integration Rules
+## 14. Personalized Candidate Feedback System
+
+1. **Per-Interview Feedback**: `GET /interviews/{interview_id}/feedback` (`200 OK`, Bearer required)
+   - Also embedded as `personalized_feedback` inside `GET /interviews/{interview_id}/report`.
+   - Stored inside `Interview.persisted_report` upon interview completion so historical reports remain fast and consistent.
+   - Response (`PersonalizedFeedbackReport`):
+     - `overall_score`, `score_trend` (`improving` | `declining` | `stable` | `insufficient_data`), `performance_summary`
+     - `subject_performance` (map of subject/category to average score)
+     - `strengths` (`[{area, order_index, score, matched_keywords, evidence_excerpt, summary}]`)
+     - `weaknesses` (`[{area, order_index, score, missing_concepts, reason}]`) and `recurring_mistakes`
+     - `study_topics`, `practice_questions` (`[{question_id, subject, category, difficulty, question_text}]`), and `learning_roadmap` (`Day 1` to `Day 7`)
+     - `communication_feedback` (`average_relevance_score`, `average_structure_score`, `average_clarity_completeness_score`, `suggestions`, `telemetry_observations`)
+     - `interview_readiness` (`level`: `Beginner` | `Developing` | `Intermediate` | `Advanced`, `reasoning`, `disclaimer`)
+     - `progress_tracking` (`prior_completed_interviews`, `previous_average_score`, `current_score`, `score_delta`, `trend`, `improving_areas`, `declining_areas`, `subject_progress`)
+     - `feedback_source`: `"deterministic-heuristic"`
+2. **Feedback History**: `GET /reports/feedback-history` (`200 OK`, Bearer required)
+   - Returns `List[PersonalizedFeedbackReport]` for the authenticated user's completed interviews.
+
+---
+
+## 15. Important Integration Rules
 
 1. Every protected endpoint requires a valid access token.
 2. Use actual UUIDs returned by the backend.

@@ -13,7 +13,10 @@ from app.schemas.interview import (
     InterviewResponse,
     NextQuestionRequest,
 )
-from app.schemas.report import InterviewPerformanceReportResponse
+from app.schemas.report import (
+    InterviewPerformanceReportResponse,
+    PersonalizedFeedbackReport,
+)
 from app.schemas.telemetry import (
     GestureObservationBatchRequest,
     GestureObservationSummaryResponse,
@@ -291,6 +294,25 @@ async def get_interview_report(
 ) -> InterviewPerformanceReportResponse:
     """Return a consolidated performance report combining questions, answers, evaluations, and speech metrics."""
     return await ReportService.generate_interview_report(
+        db=db,
+        interview_id=interview_id,
+        user_id=current_user.id,
+    )
+
+
+@router.get(
+    "/{interview_id}/feedback",
+    response_model=PersonalizedFeedbackReport,
+    status_code=status.HTTP_200_OK,
+    summary="Get personalized candidate feedback report for an interview",
+)
+async def get_interview_personalized_feedback(
+    interview_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db_session),
+    current_user: User = Depends(get_current_user),
+) -> PersonalizedFeedbackReport:
+    """Return evidence-backed personalized strengths, weaknesses, roadmap, readiness, and progress tracking."""
+    return await ReportService.get_personalized_feedback(
         db=db,
         interview_id=interview_id,
         user_id=current_user.id,

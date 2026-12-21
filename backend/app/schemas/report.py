@@ -107,6 +107,106 @@ class CandidateProgressCardResponse(BaseModel):
     recent_sessions: List[ProgressSessionItem] = Field(default_factory=list)
 
 
+class FeedbackStrengthEvidence(BaseModel):
+    """Evidence-backed strength identified from a candidate's actual answer."""
+
+    area: str
+    order_index: int
+    score: float
+    matched_keywords: List[str] = Field(default_factory=list)
+    evidence_excerpt: Optional[str] = None
+    summary: str
+
+
+class FeedbackWeaknessItem(BaseModel):
+    """Weakness and missing-concept explanation grounded in an evaluated answer."""
+
+    area: str
+    order_index: int
+    score: float
+    missing_concepts: List[str] = Field(default_factory=list)
+    reason: str
+
+
+class PracticeQuestionSuggestion(BaseModel):
+    """Recommended unattempted practice question from the curated question bank."""
+
+    question_id: uuid.UUID
+    subject: Optional[str] = None
+    category: str
+    difficulty: str
+    question_text: str
+
+
+class LearningRoadmapDay(BaseModel):
+    """Single day entry in the 7-day personalized improvement roadmap."""
+
+    day: int
+    focus: str
+    tasks: List[str] = Field(default_factory=list)
+
+
+class CommunicationFeedbackSummary(BaseModel):
+    """Clarity, structure, relevance, and telemetry-grounded delivery observations."""
+
+    average_relevance_score: Optional[float] = None
+    average_structure_score: Optional[float] = None
+    average_clarity_completeness_score: Optional[float] = None
+    suggestions: List[str] = Field(default_factory=list)
+    telemetry_observations: List[str] = Field(default_factory=list)
+
+
+class InterviewReadinessAssessment(BaseModel):
+    """Readiness classification with reasoning and non-predictive disclaimer."""
+
+    level: str  # Beginner | Developing | Intermediate | Advanced
+    reasoning: str
+    disclaimer: str
+
+
+class SubjectProgressSummary(BaseModel):
+    """Per-subject progress comparison between previous and current sessions."""
+
+    subject: str
+    previous_average_score: Optional[float] = None
+    current_score: Optional[float] = None
+    score_delta: Optional[float] = None
+    completed_sessions: int
+
+
+class ProgressTrackingSummary(BaseModel):
+    """Comparison of current interview performance against prior completed interviews."""
+
+    prior_completed_interviews: int
+    previous_average_score: Optional[float] = None
+    current_score: Optional[float] = None
+    score_delta: Optional[float] = None
+    trend: str = "insufficient_data"  # improving | declining | stable | insufficient_data
+    improving_areas: List[str] = Field(default_factory=list)
+    declining_areas: List[str] = Field(default_factory=list)
+    subject_progress: List[SubjectProgressSummary] = Field(default_factory=list)
+
+
+class PersonalizedFeedbackReport(BaseModel):
+    """Detailed, evidence-backed personalized candidate feedback report."""
+
+    interview_id: uuid.UUID
+    overall_score: Optional[float] = None
+    score_trend: str
+    performance_summary: str
+    subject_performance: Dict[str, float] = Field(default_factory=dict)
+    strengths: List[FeedbackStrengthEvidence] = Field(default_factory=list)
+    weaknesses: List[FeedbackWeaknessItem] = Field(default_factory=list)
+    recurring_mistakes: List[str] = Field(default_factory=list)
+    study_topics: List[str] = Field(default_factory=list)
+    practice_questions: List[PracticeQuestionSuggestion] = Field(default_factory=list)
+    learning_roadmap: List[LearningRoadmapDay] = Field(default_factory=list)
+    communication_feedback: CommunicationFeedbackSummary
+    interview_readiness: InterviewReadinessAssessment
+    progress_tracking: ProgressTrackingSummary
+    feedback_source: str = "deterministic-heuristic"
+
+
 class InterviewPerformanceReportResponse(BaseModel):
     """Consolidated end-of-interview performance report for candidate & exhibition review."""
 
@@ -128,3 +228,4 @@ class InterviewPerformanceReportResponse(BaseModel):
     recommended_practice_topics: List[str] = Field(default_factory=list)
     historical_comparison: Optional[HistoricalComparisonSummary] = None
     chart_data: Optional[ReportChartData] = None
+    personalized_feedback: Optional[PersonalizedFeedbackReport] = None

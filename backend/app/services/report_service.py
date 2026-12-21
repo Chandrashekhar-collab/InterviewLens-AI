@@ -1,16 +1,18 @@
 """Consolidated interview performance report service."""
 
 from datetime import timezone
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.exceptions import ForbiddenException, NotFoundException
+from app.engines.feedback import PersonalizedFeedbackEngine
 from app.models.interview import Interview
 from app.models.interview_question import InterviewQuestion
 from app.models.presentation import PresentationSession
+from app.models.question import Question
 from app.models.recording import AudioRecording
 from app.models.telemetry import GestureObservationRecord, HeadOrientationRecord
 from app.schemas.audio import SpeechReportResponse
@@ -22,6 +24,7 @@ from app.schemas.report import (
     ChartSeriesPoint,
     HistoricalComparisonSummary,
     InterviewPerformanceReportResponse,
+    PersonalizedFeedbackReport,
     PieSlice,
     ProgressSessionItem,
     QuestionPerformanceItem,
@@ -343,6 +346,57 @@ class ReportService:
             questions_answered_count=sum(1 for q in interview.interview_questions if q.is_answered),
         )
 
+        report_charts = cls._build_report_charts(question_reports)
+
+        # Build detailed personalized feedback grounded in actual answers & prior sessions
+        all_completed_res = await db.execute(
+            select(Interview)
+            .where(
+                Interview.user_id == user_id,
+                Interview.id != interview.id,
+                Interview.status == "completed",
+            )
+            .options(selectinload(Interview.interview_questions))
+        )
+        all_prior_completed = list(all_completed_res.scalars().all())
+        progress_tracking = cls._build_progress_tracking(
+            interview=interview,
+            overall_score=overall_score,
+            question_reports=question_reports,
+            prior_completed=all_prior_completed,
+        )
+        practice_questions = await cls._fetch_practice_questions(
+            db=db,
+            interview=interview,
+            question_reports=question_reports,
+        )
+        q_items_payload: List[Dict[str, Any]] = []
+        for iq_obj, qr in zip(
+            sorted(interview.interview_questions, key=lambda q: q.order_index),
+            question_reports,
+        ):
+            q_items_payload.append({
+                "order_index": qr.order_index,
+                "category": qr.category,
+                "subject": iq_obj.question.subject if iq_obj.question else interview.subject,
+                "difficulty": qr.difficulty,
+                "score": qr.score,
+                "submitted_answer": qr.submitted_answer,
+                "answer_evaluation": qr.answer_evaluation.model_dump() if qr.answer_evaluation else None,
+                "speech_analysis": qr.speech_analysis.model_dump() if qr.speech_analysis else None,
+            })
+
+        feedback_dict = PersonalizedFeedbackEngine.generate(
+            interview_summary=interview_summary.model_dump(),
+            question_items=q_items_payload,
+            overall_score=overall_score,
+            head_orientation=head_schema.model_dump() if head_schema else None,
+            gesture_observations=gesture_schema.model_dump() if gesture_schema else None,
+            practice_questions=practice_questions,
+            progress_comparison=progress_tracking,
+        )
+        personalized_feedback = PersonalizedFeedbackReport.model_validate(feedback_dict)
+
         report = InterviewPerformanceReportResponse(
             interview=interview_summary,
             overall_interview_score=overall_score,
@@ -363,7 +417,8 @@ class ReportService:
             improvement_suggestions=cls._deduplicate(all_suggestions),
             recommended_practice_topics=cls._deduplicate(all_practice_topics),
             historical_comparison=historical_comparison,
-            chart_data=cls._build_report_charts(question_reports),
+            chart_data=report_charts,
+            personalized_feedback=personalized_feedback,
         )
 
         if interview.status == "completed":
@@ -371,6 +426,177 @@ class ReportService:
             await db.commit()
 
         return report
+
+    @classmethod
+    def _build_progress_tracking(
+        cls,
+        interview: Interview,
+        overall_score: Optional[float],
+        question_reports: List[QuestionPerformanceItem],
+        prior_completed: List[Interview],
+    ) -> Dict[str, Any]:
+        """Compare current interview against prior completed sessions and per-subject baselines."""
+        prior_by_subject: Dict[str, List[float]] = {}
+        all_prior_scores: List[float] = []
+
+        for prior in prior_completed:
+            q_scores = [q.score for q in prior.interview_questions if q.score is not None]
+            if not q_scores:
+                continue
+            avg_prior = sum(q_scores) / len(q_scores)
+            all_prior_scores.append(avg_prior)
+            subj = prior.subject or prior.interview_type
+            prior_by_subject.setdefault(subj, []).append(avg_prior)
+
+        current_subj = interview.subject or interview.interview_type
+        prior_avg = (
+            round(sum(all_prior_scores) / len(all_prior_scores), 2) if all_prior_scores else None
+        )
+        score_delta = (
+            round(overall_score - prior_avg, 2)
+            if (overall_score is not None and prior_avg is not None)
+            else None
+        )
+
+        if score_delta is None:
+            trend = "insufficient_data"
+        elif score_delta >= 3.0:
+            trend = "improving"
+        elif score_delta <= -3.0:
+            trend = "declining"
+        else:
+            trend = "stable"
+
+        improving_areas: List[str] = []
+        declining_areas: List[str] = []
+        subject_progress: List[Dict[str, Any]] = []
+
+        all_subjects = sorted(set(prior_by_subject.keys()) | {current_subj})
+        for subj in all_subjects:
+            prev_vals = prior_by_subject.get(subj, [])
+            prev_s_avg = round(sum(prev_vals) / len(prev_vals), 2) if prev_vals else None
+            curr_val = overall_score if subj == current_subj else None
+            s_delta = (
+                round(curr_val - prev_s_avg, 2)
+                if (curr_val is not None and prev_s_avg is not None)
+                else None
+            )
+            if s_delta is not None:
+                if s_delta >= 3.0:
+                    improving_areas.append(f"{subj} (+{s_delta:.1f} vs prior avg)")
+                elif s_delta <= -3.0:
+                    declining_areas.append(f"{subj} ({s_delta:.1f} vs prior avg)")
+
+            subject_progress.append({
+                "subject": subj,
+                "previous_average_score": prev_s_avg,
+                "current_score": curr_val,
+                "score_delta": s_delta,
+                "completed_sessions": len(prev_vals) + (1 if (subj == current_subj and interview.status == "completed") else 0),
+            })
+
+        return {
+            "prior_completed_interviews": len(prior_completed),
+            "previous_average_score": prior_avg,
+            "current_score": overall_score,
+            "score_delta": score_delta,
+            "trend": trend,
+            "improving_areas": improving_areas,
+            "declining_areas": declining_areas,
+            "subject_progress": subject_progress,
+        }
+
+    @classmethod
+    async def _fetch_practice_questions(
+        cls,
+        db: AsyncSession,
+        interview: Interview,
+        question_reports: List[QuestionPerformanceItem],
+        limit: int = 3,
+    ) -> List[Dict[str, Any]]:
+        """Suggest up to `limit` unattempted active questions from the question bank."""
+        attempted_ids = {q.question_id for q in question_reports}
+        stmt = select(Question).where(Question.is_active == True)  # noqa: E712
+        if interview.subject:
+            stmt = stmt.where(Question.subject == interview.subject)
+        elif interview.interview_type and interview.interview_type != "mixed":
+            stmt = stmt.where(Question.category == interview.interview_type)
+        if attempted_ids:
+            stmt = stmt.where(Question.id.not_in(attempted_ids))
+
+        res = await db.execute(stmt.limit(limit))
+        rows = list(res.scalars().all())
+        return [
+            {
+                "question_id": str(q.id),
+                "subject": q.subject,
+                "category": q.category,
+                "difficulty": q.difficulty,
+                "question_text": q.question_text,
+            }
+            for q in rows
+        ]
+
+    @classmethod
+    async def get_personalized_feedback(
+        cls,
+        db: AsyncSession,
+        interview_id: uuid.UUID,
+        user_id: uuid.UUID,
+    ) -> PersonalizedFeedbackReport:
+        """Retrieve stored personalized feedback for a completed interview, or generate & persist it."""
+        res = await db.execute(select(Interview).where(Interview.id == interview_id))
+        interview = res.scalar_one_or_none()
+        if not interview:
+            raise NotFoundException("Interview session not found")
+        if interview.user_id != user_id:
+            raise ForbiddenException("You do not have access to this interview session")
+
+        if (
+            interview.status == "completed"
+            and isinstance(interview.persisted_report, dict)
+            and interview.persisted_report.get("personalized_feedback")
+        ):
+            return PersonalizedFeedbackReport.model_validate(
+                interview.persisted_report["personalized_feedback"]
+            )
+
+        report = await cls.generate_interview_report(db=db, interview_id=interview_id, user_id=user_id)
+        if report.personalized_feedback is None:
+            raise NotFoundException("Personalized feedback could not be generated")
+        return report.personalized_feedback
+
+    @classmethod
+    async def list_user_feedback_reports(
+        cls,
+        db: AsyncSession,
+        user_id: uuid.UUID,
+        limit: int = 20,
+    ) -> List[PersonalizedFeedbackReport]:
+        """Return personalized feedback reports for a candidate's completed interviews."""
+        res = await db.execute(
+            select(Interview)
+            .where(Interview.user_id == user_id, Interview.status == "completed")
+            .order_by(Interview.completed_at.desc(), Interview.created_at.desc())
+            .limit(limit)
+        )
+        completed = list(res.scalars().all())
+        reports: List[PersonalizedFeedbackReport] = []
+        for interview in completed:
+            if (
+                isinstance(interview.persisted_report, dict)
+                and interview.persisted_report.get("personalized_feedback")
+            ):
+                reports.append(
+                    PersonalizedFeedbackReport.model_validate(
+                        interview.persisted_report["personalized_feedback"]
+                    )
+                )
+            else:
+                reports.append(
+                    await cls.get_personalized_feedback(db=db, interview_id=interview.id, user_id=user_id)
+                )
+        return reports
 
     @classmethod
     async def get_candidate_progress_card(
