@@ -60,6 +60,7 @@ async def login(
     response_model=TokenResponse,
     status_code=status.HTTP_200_OK,
     summary="Rotate refresh token and issue new token pair",
+    dependencies=[Depends(enforce_auth_rate_limit)],
 )
 async def refresh_tokens(
     data: RefreshTokenRequest,

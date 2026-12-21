@@ -231,11 +231,12 @@ class AudioService:
             duration = cls.extract_audio_duration(str(target_file_path))
 
             # Create AudioRecording model
+            safe_original_name = Path(file.filename or unique_filename).name[:255]
             recording = AudioRecording(
                 user_id=user_id,
                 interview_id=interview_id,
                 interview_question_id=interview_question_id,
-                original_filename=file.filename or unique_filename,
+                original_filename=safe_original_name,
                 stored_filename=unique_filename,
                 file_path=str(target_file_path),
                 audio_format=format_name,
@@ -343,8 +344,9 @@ class AudioService:
 
         except Exception as exc:
             logger.error(f"Speech analysis failed for recording {recording_id}: {exc}", exc_info=True)
+            await db.rollback()
             recording.processing_status = "failed"
-            recording.error_message = str(exc)
+            recording.error_message = "Speech analysis processing failed."
             await db.commit()
             raise
 

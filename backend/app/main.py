@@ -3,8 +3,9 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncGenerator
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from app.api.v1.api_router import api_router
 from app.config import settings
 from app.core.exceptions import AppException, app_exception_handler
@@ -15,6 +16,10 @@ from app.core.logging import logger, setup_logging
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Application lifespan context manager for startup and shutdown procedures."""
     setup_logging()
+    if settings.SECRET_KEY.startswith("insecure-dev-secret-key") or len(settings.SECRET_KEY) < 32:
+        if settings.APP_ENV.lower() == "production":
+            raise RuntimeError("Insecure or missing SECRET_KEY is not permitted in production.")
+        logger.warning("Using default/weak SECRET_KEY; set a strong random SECRET_KEY before production deployment.")
     Path(settings.RECORDINGS_DIR).mkdir(parents=True, exist_ok=True)
     Path(settings.DECKS_DIR).mkdir(parents=True, exist_ok=True)
     from app.engines.speech.compat import apply_pyav_compatibility_patch
@@ -60,6 +65,22 @@ def create_application(use_lifespan: bool = True) -> FastAPI:
 
     # Exception Handlers
     app.add_exception_handler(AppException, app_exception_handler)
+
+    @app.exception_handler(Exception)
+    async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+        logger.error(f"Unhandled exception on {request.method} {request.url.path}: {exc}", exc_info=True)
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={
+                "success": False,
+                "data": None,
+                "error": {
+                    "code": "INTERNAL_SERVER_ERROR",
+                    "message": "An unexpected internal error occurred.",
+                    "details": None,
+                },
+            },
+        )
 
     # Include API Routers
     app.include_router(api_router, prefix=settings.API_V1_STR)

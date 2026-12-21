@@ -202,11 +202,14 @@ class DeckService:
             await db.commit()
             await db.refresh(deck)
             return deck
-        except BadRequestException as exc:
+        except BadRequestException:
             await db.rollback()
-            deck.processing_status = "failed"
-            deck.error_message = exc.message
-            await db.commit()
+            try:
+                await db.delete(deck)
+                await db.commit()
+            except Exception:
+                await db.rollback()
+            cls._cleanup_dir(deck_dir)
             raise
         except Exception as exc:
             logger.error(f"Deck processing failed for {deck.id}: {exc}", exc_info=True)

@@ -1,7 +1,8 @@
 """Authentication service managing user registration, credentials verification, and token rotation."""
 
+import asyncio
 from datetime import datetime, timedelta, timezone
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.core.exceptions import ConflictException, ForbiddenException, UnauthorizedException
@@ -32,8 +33,8 @@ class AuthService:
         if existing_user:
             raise ConflictException("An account with this email address already exists")
 
-        # Hash password and create user
-        hashed_pwd = hash_password(data.password)
+        # Hash password off the event loop and create user
+        hashed_pwd = await asyncio.to_thread(hash_password, data.password)
         new_user = User(
             email=normalized_email,
             hashed_password=hashed_pwd,
@@ -59,7 +60,8 @@ class AuthService:
         result = await db.execute(query)
         user = result.scalar_one_or_none()
 
-        if not user or not verify_password(password, user.hashed_password):
+        password_ok = await asyncio.to_thread(verify_password, password, user.hashed_password) if user else False
+        if not user or not password_ok:
             raise UnauthorizedException("Invalid email or password")
 
         if not user.is_active:
@@ -123,8 +125,18 @@ class AuthService:
         if token_expiry < now:
             raise UnauthorizedException("Refresh token has expired")
 
-        # Revoke the used token immediately
-        token_record.is_revoked = True
+        # Atomically revoke the used token to prevent concurrent refresh replay
+        revoke_res = await db.execute(
+            update(RefreshToken)
+            .where(
+                RefreshToken.id == token_record.id,
+                RefreshToken.is_revoked == False,  # noqa: E712
+            )
+            .values(is_revoked=True)
+        )
+        if revoke_res.rowcount != 1:
+            await db.rollback()
+            raise UnauthorizedException("Invalid or revoked refresh token")
 
         # Fetch associated user
         user_query = select(User).where(User.id == token_record.user_id)
