@@ -592,9 +592,15 @@ Completes the presentation and calculates and persists the report.
 
 **Endpoint:** `GET /presentations/{presentation_id}/report`
 
-Returns the consolidated presentation assessment report.
+Returns the consolidated presentation assessment report (`PresentationReportResponse`), including:
 
-The report may include `missing_metrics`, identifying modalities that were not collected, such as audio or webcam-based telemetry.
+- **Scores (`0–100` or `null` when unmeasured):** `overall_presentation_score`, `communication_score`, `speech_fluency_score`, `body_language_score`, `presentation_delivery_score`
+- **Slide Coverage:** `slide_coverage_ratio`, `slides_covered_count`, `total_slides_count`, `pacing_status`
+- **Speech Metrics (`speech_metrics`):** `total_speaking_duration_seconds`, `total_words_spoken`, `speaking_speed_wpm`, `filler_word_count`, `filler_words_breakdown` (`um`, `uh`, `like`, `you know`, `actually`, `basically`), `filler_words_per_minute`, `long_pauses_count`, `fluency_score`, `fluency_indicators`
+- **Behavioral Metrics (`behavioral_metrics`):** `head_movement_count`, `camera_facing_frequency`, `hand_gesture_count`, `hand_activity_count`, `hand_visibility_ratio`, `body_movement_score` / `body_movement_status` (`"unavailable"`), `posture_consistency` / `posture_status` (`"unavailable"`)
+- **Feedback:** `strengths`, `weaknesses`, `recommendations` (`improvement_suggestions`), and `missing_metrics`
+
+The report lists uncollected or unsupported modalities in `missing_metrics` instead of fabricating values.
 
 ---
 
@@ -764,6 +770,10 @@ Health check:
      - `feedback_source`: `"deterministic-heuristic"`
 2. **Feedback History**: `GET /reports/feedback-history` (`200 OK`, Bearer required)
    - Returns `List[PersonalizedFeedbackReport]` for the authenticated user's completed interviews.
+3. **Report Download (PDF / DOCX)**: `GET /reports/{report_id}/download?format=pdf|docx` (`200 OK`, Bearer required)
+   - `report_id` accepts either a completed `interview_id` or a completed `presentation_id`.
+   - Returns binary `application/pdf` (`.pdf`) or `application/vnd.openxmlformats-officedocument.wordprocessingml.document` (`.docx`) with `Content-Disposition: attachment; filename="..."`.
+   - Returns `400` for unsupported formats or incomplete sessions, `403` for non-owned sessions, and `404` when not found.
 
 ---
 

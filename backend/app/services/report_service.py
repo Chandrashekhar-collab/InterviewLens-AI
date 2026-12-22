@@ -1,20 +1,22 @@
 """Consolidated interview performance report service."""
 
 from datetime import timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.exceptions import ForbiddenException, NotFoundException
+from app.core.exceptions import BadRequestException, ForbiddenException, NotFoundException
 from app.engines.feedback import PersonalizedFeedbackEngine
+from app.engines.reporting import DocxReportGenerator, PdfReportGenerator, ReportDocumentBuilder
 from app.models.interview import Interview
 from app.models.interview_question import InterviewQuestion
 from app.models.presentation import PresentationSession
 from app.models.question import Question
 from app.models.recording import AudioRecording
 from app.models.telemetry import GestureObservationRecord, HeadOrientationRecord
+from app.models.user import User
 from app.schemas.audio import SpeechReportResponse
 from app.schemas.evaluation import AnswerEvaluationResponse
 from app.schemas.interview import InterviewResponse
@@ -597,6 +599,68 @@ class ReportService:
                     await cls.get_personalized_feedback(db=db, interview_id=interview.id, user_id=user_id)
                 )
         return reports
+
+    @classmethod
+    async def generate_downloadable_report(
+        cls,
+        db: AsyncSession,
+        report_id: uuid.UUID,
+        user: User,
+        file_format: str,
+    ) -> Tuple[bytes, str, str]:
+        """Generate a PDF or DOCX report for an owned completed interview or presentation."""
+        fmt = (file_format or "").strip().lower()
+        if fmt not in {"pdf", "docx"}:
+            raise BadRequestException("Unsupported report format. Supported formats are: pdf, docx")
+
+        int_res = await db.execute(select(Interview).where(Interview.id == report_id))
+        interview = int_res.scalar_one_or_none()
+        if interview is not None:
+            if interview.user_id != user.id:
+                raise ForbiddenException("You do not have access to this report")
+            if interview.status != "completed":
+                raise BadRequestException("Report download is only available for completed interviews")
+            report_obj = await cls.generate_interview_report(
+                db=db, interview_id=interview.id, user_id=user.id
+            )
+            doc = ReportDocumentBuilder.from_interview_report(
+                candidate_name=user.full_name,
+                report=report_obj.model_dump(),
+            )
+            kind = "interview"
+        else:
+            pres_res = await db.execute(
+                select(PresentationSession).where(PresentationSession.id == report_id)
+            )
+            presentation = pres_res.scalar_one_or_none()
+            if presentation is None:
+                raise NotFoundException("Report not found")
+            if presentation.user_id != user.id:
+                raise ForbiddenException("You do not have access to this report")
+            if presentation.status != "completed":
+                raise BadRequestException("Report download is only available for completed presentations")
+            from app.services.presentation_service import PresentationService
+
+            pres_report = await PresentationService.get_presentation_report(
+                db=db, presentation_id=presentation.id, user_id=user.id
+            )
+            doc = ReportDocumentBuilder.from_presentation_report(
+                candidate_name=user.full_name,
+                report=pres_report.model_dump(),
+            )
+            kind = "presentation"
+
+        short_id = str(report_id).split("-")[0]
+        if fmt == "pdf":
+            content = PdfReportGenerator.generate(doc)
+            media_type = "application/pdf"
+            filename = f"interviewlens-{kind}-{short_id}-report.pdf"
+        else:
+            content = DocxReportGenerator.generate(doc)
+            media_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            filename = f"interviewlens-{kind}-{short_id}-report.docx"
+
+        return content, media_type, filename
 
     @classmethod
     async def get_candidate_progress_card(
